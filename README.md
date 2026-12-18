@@ -1,34 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PixelMart Client
 
-## Getting Started
+Next.js App Router frontend for PixelMart, an AI-powered, multi-vendor digital product marketplace. The client is the presentation layer; Express (`pixelmart-server`) is the single authority for authentication, authorization, pricing, payments and data.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Turbopack) with React 19
+- Strict TypeScript
+- Tailwind CSS v4
+- shadcn/ui (Radix, owned primitives in `src/components/ui`)
+- Lucide React
+- Motion (`motion/react`)
+- Sonner
+
+## Setup
+
+Requires Node.js 22 or newer.
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-## Learn More
+Only `NEXT_PUBLIC_*` values reach the browser. Never put secrets, database URLs, auth secrets, Stripe keys or storage credentials in this repository.
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public | Canonical public origin used for metadata and URLs |
+| `API_INTERNAL_URL` | Server-only | Base URL for server-side Next.js requests to the Express API; must not be prefixed `NEXT_PUBLIC_` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See `.env.example` for local placeholders.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run strict TypeScript checks (`tsc --noEmit`) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+pixelmart-client/
+├─ src/
+│  ├─ app/                  # App Router: layout, page, globals.css (tokens)
+│  ├─ components/
+│  │  ├─ ui/                # shadcn/ui primitives only
+│  │  ├─ providers/         # Client providers (MotionConfig, Toaster)
+│  │  ├─ layout/            # Header, footer, navigation, logo
+│  │  ├─ feedback/          # Empty, loading, error, status states
+│  │  └─ <domain>/          # Domain components composing primitives
+│  ├─ features/             # Feature logic: auth, cart, catalog, checkout,
+│  │                        # library, seller, admin, ai (hooks/state/mappers)
+│  ├─ lib/
+│  │  ├─ api/               # Fetch wrappers and error-envelope parsing
+│  │  ├─ auth/              # Auth client and UX-only route guards
+│  │  ├─ validation/        # Client-side form schemas (UX only)
+│  │  └─ utils.ts           # shadcn/ui class utility
+│  ├─ styles/               # Motion presets and style helpers
+│  └─ types/                # UI-only shared types
+├─ public/                  # Static assets only; never private deliverables
+├─ components.json          # shadcn/ui configuration
+├─ .env.example
+└─ next.config.ts
+```
+
+## Conventions
+
+- Server Components by default; add `"use client"` only for interactivity.
+- Use the `@/` alias for imports from `src/`.
+- Design tokens live in `src/app/globals.css` (`--pm-*` variables); use semantic tokens instead of raw hex values.
+- Fonts: Space Grotesk for headings (`font-heading`), Inter for body (`font-sans`), loaded with `next/font`.
+- Dark theme is the default (`<html className="dark">`); light tokens are defined for a future theme toggle.
+- Respect reduced motion: `AppProviders` sets `MotionConfig reducedMotion="user"` and `globals.css` disables non-essential animation.
+- Client UI never enforces security rules; authorization, pricing and ownership are validated by the API.
+
+Architecture reference: `../docs/architecture.md` (§8.1 client structure). Brand reference: `../docs/design-system.md`.
