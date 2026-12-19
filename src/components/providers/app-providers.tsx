@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { MotionConfig } from "motion/react";
+import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -13,8 +14,10 @@ export function AppProviders({ children }: AppProvidersProps) {
   return (
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
-        {children}
-        <Toaster />
+        <AuthProvider>
+          {children}
+          <Toaster />
+        </AuthProvider>
       </MotionConfig>
     </ThemeProvider>
   );

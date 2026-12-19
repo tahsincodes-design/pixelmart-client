@@ -1,5 +1,10 @@
 import { env } from "../env";
 import {
+  AuthClientError,
+  clearAuthAccessToken,
+  getAccessToken,
+} from "../auth/client";
+import {
   ApiError,
   isRecord,
   parseErrorEnvelope,
@@ -21,6 +26,8 @@ export interface ApiRequestOptions
   headers?: HeadersInit;
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** Fetch a session-bound JWT, attach it as Bearer, and refresh once after 401. */
+  authenticated?: boolean;
 }
 
 export interface ApiClientOptions {
@@ -99,6 +106,15 @@ function defaultMessageForStatus(status: number): string {
   return "The API request failed.";
 }
 
+function apiErrorFromAuthError(error: AuthClientError): ApiError {
+  return new ApiError({
+    status: error.status,
+    code: error.code,
+    message: error.message,
+    cause: error,
+  });
+}
+
 /**
  * Typed fetch client for the PixelMart REST API.
  *
@@ -131,6 +147,7 @@ export class ApiClient {
       headers,
       signal: callerSignal,
       timeoutMs = this.defaultTimeoutMs,
+      authenticated = false,
       ...requestInit
     } = options;
 
@@ -151,15 +168,30 @@ export class ApiClient {
       : controller.signal;
 
     try {
-      const response = await this.fetchImpl(url, {
-        ...requestInit,
-        method,
-        headers: buildHeaders(body, headers),
-        body: body === undefined ? undefined : JSON.stringify(body),
-        signal: requestSignal,
-        credentials: requestInit.credentials ?? this.defaultCredentials,
-        cache: requestInit.cache ?? "no-store",
-      });
+      let accessToken = authenticated ? await getAccessToken() : null;
+      const makeRequest = (token: string | null) => {
+        const requestHeaders = buildHeaders(body, headers);
+        if (token !== null) {
+          requestHeaders.set("Authorization", `Bearer ${token}`);
+        }
+
+        return this.fetchImpl(url, {
+          ...requestInit,
+          method,
+          headers: requestHeaders,
+          body: body === undefined ? undefined : JSON.stringify(body),
+          signal: requestSignal,
+          credentials: requestInit.credentials ?? this.defaultCredentials,
+          cache: requestInit.cache ?? "no-store",
+        });
+      };
+
+      let response = await makeRequest(accessToken);
+      if (authenticated && response.status === 401) {
+        accessToken = await getAccessToken(true);
+        response = await makeRequest(accessToken);
+        if (response.status === 401) clearAuthAccessToken();
+      }
 
       const responseRequestId = response.headers.get("X-Request-Id");
 
@@ -209,6 +241,9 @@ export class ApiClient {
       return payload.data as T;
     } catch (error) {
       if (error instanceof ApiError) throw error;
+      if (error instanceof AuthClientError) {
+        throw apiErrorFromAuthError(error);
+      }
 
       if (isAbortError(error)) {
         if (callerSignal?.aborted === true) {

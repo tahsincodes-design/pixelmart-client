@@ -31,10 +31,12 @@ Only `NEXT_PUBLIC_*` values reach the browser. Never put secrets, database URLs,
 | Variable | Scope | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public | Canonical public origin used for metadata and URLs |
-| `NEXT_PUBLIC_API_URL` | Public | Base URL for browser requests to the Express `/api/v1` API; local default calls `http://localhost:4000/api/v1` directly |
-| `API_INTERNAL_URL` | Server-only | Base URL for server-side Next.js requests to the Express API; must not be prefixed `NEXT_PUBLIC_` |
+| `NEXT_PUBLIC_API_URL` | Public | Same-origin base path for browser requests to the Express `/api/v1` API; default is `/api/v1` |
+| `API_INTERNAL_URL` | Server-only | Express origin for the local `/api/*` rewrite and server-side requests; must not be prefixed `NEXT_PUBLIC_` |
 
-Local development uses direct cross-origin calls from `http://localhost:3000` to `http://localhost:4000`, so the server's `TRUSTED_ORIGINS` must include the client origin. Production should use the same-origin edge and set `NEXT_PUBLIC_API_URL=/api/v1`.
+Local development sends `/api/auth/*` and `/api/v1/*` through the Next.js rewrite to Express at `http://localhost:4000`. Production should route those paths at the edge to Express and keep `NEXT_PUBLIC_API_URL=/api/v1`. This keeps Better Auth session cookies first-party and host-only.
+
+The Better Auth client persists sessions only through the HttpOnly cookie. For protected REST requests it obtains a short-lived JWT through `/api/auth/token`, keeps it in memory only, and refreshes it from the cookie session when needed. It never uses local or session storage for tokens.
 
 See `.env.example` for local placeholders.
 
