@@ -1,0 +1,288 @@
+import { env } from "../env";
+import {
+  ApiError,
+  isRecord,
+  parseErrorEnvelope,
+  type ApiErrorCode,
+} from "./errors";
+
+const DEFAULT_TIMEOUT_MS = 15_000;
+const JSON_ACCEPT = "application/json";
+const JSON_CONTENT_TYPE = "application/json";
+
+type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+type QueryValue = string | number | boolean | null | undefined;
+
+export interface ApiRequestOptions
+  extends Omit<RequestInit, "body" | "headers" | "method" | "signal"> {
+  method?: HttpMethod;
+  query?: Record<string, QueryValue>;
+  body?: unknown;
+  headers?: HeadersInit;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
+export interface ApiClientOptions {
+  baseUrl?: string;
+  defaultTimeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+function trimTrailingSlashes(value: string): string {
+  return value.replace(/\/+$/, "");
+}
+
+function joinUrl(baseUrl: string, path: string): string {
+  const base = trimTrailingSlashes(baseUrl);
+  const suffix = path.startsWith("/") ? path : `/${path}`;
+  return base === "" ? suffix : `${base}${suffix}`;
+}
+
+function buildQuery(query: Record<string, QueryValue> | undefined): string {
+  if (query === undefined) return "";
+
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null) continue;
+    params.append(key, String(value));
+  }
+
+  const serialized = params.toString();
+  return serialized === "" ? "" : `?${serialized}`;
+}
+
+function buildHeaders(
+  body: unknown,
+  headers: HeadersInit | undefined,
+): Headers {
+  const result = new Headers(headers);
+  if (!result.has("Accept")) result.set("Accept", JSON_ACCEPT);
+  if (body !== undefined && !result.has("Content-Type")) {
+    result.set("Content-Type", JSON_CONTENT_TYPE);
+  }
+  return result;
+}
+
+function isAbsoluteUrl(value: string): boolean {
+  return /^https?:\/\//i.test(value);
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
+}
+
+function mapStatusToCode(status: number): ApiErrorCode {
+  switch (status) {
+    case 400:
+      return "INVALID_INPUT";
+    case 401:
+      return "UNAUTHENTICATED";
+    case 403:
+      return "FORBIDDEN";
+    case 404:
+      return "NOT_FOUND";
+    case 409:
+      return "CONFLICT";
+    case 429:
+      return "RATE_LIMITED";
+    case 503:
+      return "SERVICE_UNAVAILABLE";
+    default:
+      return status >= 500 ? "INTERNAL_ERROR" : "INVALID_INPUT";
+  }
+}
+
+function defaultMessageForStatus(status: number): string {
+  if (status >= 500) return "The PixelMart API is temporarily unavailable.";
+  if (status === 404) return "The requested resource was not found.";
+  return "The API request failed.";
+}
+
+/**
+ * Typed fetch client for the PixelMart REST API.
+ *
+ * It unwraps the standard `{ data }` success envelope, maps every failure to an
+ * `ApiError`, preserves the server error code/details/request ID, and handles
+ * network failures, timeouts and caller aborts consistently.
+ */
+export class ApiClient {
+  private readonly baseUrl: string;
+  private readonly defaultTimeoutMs: number;
+  private readonly defaultCredentials: RequestCredentials;
+  private readonly fetchImpl: typeof fetch;
+
+  constructor(options: ApiClientOptions = {}) {
+    this.baseUrl = trimTrailingSlashes(options.baseUrl ?? env.apiUrl);
+    this.defaultTimeoutMs = options.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.defaultCredentials = isAbsoluteUrl(this.baseUrl)
+      ? "include"
+      : "same-origin";
+    this.fetchImpl =
+      options.fetchImpl ??
+      ((input, init) => globalThis.fetch(input, init));
+  }
+
+  async request<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+    const {
+      method = "GET",
+      query,
+      body,
+      headers,
+      signal: callerSignal,
+      timeoutMs = this.defaultTimeoutMs,
+      ...requestInit
+    } = options;
+
+    const url = `${joinUrl(this.baseUrl, path)}${buildQuery(query)}`;
+
+    const controller = new AbortController();
+    let didTimeout = false;
+    const timeoutId =
+      timeoutMs > 0
+        ? setTimeout(() => {
+            didTimeout = true;
+            controller.abort();
+          }, timeoutMs)
+        : null;
+
+    const requestSignal = callerSignal
+      ? AbortSignal.any([callerSignal, controller.signal])
+      : controller.signal;
+
+    try {
+      const response = await this.fetchImpl(url, {
+        ...requestInit,
+        method,
+        headers: buildHeaders(body, headers),
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: requestSignal,
+        credentials: requestInit.credentials ?? this.defaultCredentials,
+        cache: requestInit.cache ?? "no-store",
+      });
+
+      const responseRequestId = response.headers.get("X-Request-Id");
+
+      if (response.status === 204) {
+        return undefined as T;
+      }
+
+      const text = await response.text();
+      let payload: unknown = null;
+
+      if (text !== "") {
+        try {
+          payload = JSON.parse(text) as unknown;
+        } catch (error) {
+          if (response.ok) {
+            throw new ApiError({
+              status: response.status,
+              code: "INVALID_RESPONSE",
+              message: "The API returned an unreadable response.",
+              requestId: responseRequestId,
+              cause: error,
+            });
+          }
+        }
+      }
+
+      if (!response.ok) {
+        const parsed = parseErrorEnvelope(payload);
+        throw new ApiError({
+          status: response.status,
+          code: (parsed?.code ?? mapStatusToCode(response.status)) as ApiErrorCode,
+          message: parsed?.message ?? defaultMessageForStatus(response.status),
+          details: parsed?.details,
+          requestId: parsed?.requestId ?? responseRequestId,
+        });
+      }
+
+      if (!isRecord(payload) || !("data" in payload)) {
+        throw new ApiError({
+          status: response.status,
+          code: "INVALID_RESPONSE",
+          message: "The API returned an unexpected response.",
+          requestId: responseRequestId,
+        });
+      }
+
+      return payload.data as T;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+
+      if (isAbortError(error)) {
+        if (callerSignal?.aborted === true) {
+          throw new ApiError({
+            status: null,
+            code: "REQUEST_ABORTED",
+            message: "The API request was cancelled.",
+            cause: error,
+          });
+        }
+
+        if (didTimeout) {
+          throw new ApiError({
+            status: null,
+            code: "REQUEST_TIMEOUT",
+            message: "The API request timed out. Please try again.",
+            cause: error,
+          });
+        }
+
+        throw new ApiError({
+          status: null,
+          code: "REQUEST_ABORTED",
+          message: "The API request was cancelled.",
+          cause: error,
+        });
+      }
+
+      throw new ApiError({
+        status: null,
+        code: "NETWORK_ERROR",
+        message:
+          "Unable to reach the PixelMart API. Check your connection and try again.",
+        cause: error,
+      });
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    }
+  }
+
+  get<T>(
+    path: string,
+    options: Omit<ApiRequestOptions, "method" | "body"> = {},
+  ): Promise<T> {
+    return this.request<T>(path, { ...options, method: "GET" });
+  }
+
+  post<T>(
+    path: string,
+    options: Omit<ApiRequestOptions, "method"> = {},
+  ): Promise<T> {
+    return this.request<T>(path, { ...options, method: "POST" });
+  }
+
+  put<T>(
+    path: string,
+    options: Omit<ApiRequestOptions, "method"> = {},
+  ): Promise<T> {
+    return this.request<T>(path, { ...options, method: "PUT" });
+  }
+
+  patch<T>(
+    path: string,
+    options: Omit<ApiRequestOptions, "method"> = {},
+  ): Promise<T> {
+    return this.request<T>(path, { ...options, method: "PATCH" });
+  }
+
+  delete<T>(
+    path: string,
+    options: Omit<ApiRequestOptions, "method"> = {},
+  ): Promise<T> {
+    return this.request<T>(path, { ...options, method: "DELETE" });
+  }
+}
+
+export const api = new ApiClient();
