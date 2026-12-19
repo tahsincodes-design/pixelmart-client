@@ -48,6 +48,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const { session, isLoading: sessionLoading } = useAuthSession();
   const next = searchParams.get("next");
+  const expiredSession = searchParams.get("expired") === "1";
   const registerHref = getRegisterHref(next);
   const [formError, setFormError] = useState<string | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -124,6 +125,15 @@ export function LoginForm() {
           Use your PixelMart email and password.
         </p>
       </div>
+
+      {expiredSession && (
+        <div
+          role="status"
+          className="mb-5 border border-warning-border bg-warning-bg px-4 py-3 text-body-sm text-warning"
+        >
+          Your session expired. Sign in again to continue.
+        </div>
+      )}
 
       {formError !== null && (
         <div

@@ -2,9 +2,9 @@ import type { UserRole } from "@/lib/auth/client";
 
 const LOCAL_ORIGIN = "https://pixelmart.invalid";
 const ROLE_HOME_PATH: Record<UserRole, string> = {
-  buyer: "/dashboard",
-  seller: "/seller",
-  admin: "/admin",
+  buyer: "/dashboard/buyer",
+  seller: "/dashboard/seller",
+  admin: "/dashboard/admin",
 };
 
 export function getSafeNextPath(next: string | null): string | null {
@@ -60,16 +60,16 @@ function isWithinRoute(pathname: string, route: string): boolean {
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
-function isRoleAuthorizedForPath(pathname: string, role: UserRole): boolean {
-  if (isWithinRoute(pathname, "/admin")) return role === "admin";
-  if (isWithinRoute(pathname, "/seller")) return role === "seller";
-  if (isWithinRoute(pathname, "/dashboard/profile")) return true;
-  if (isWithinRoute(pathname, "/dashboard/become-a-seller")) {
-    return role === "buyer";
-  }
-  if (isWithinRoute(pathname, "/dashboard")) {
+export function isRoleAuthorizedForPath(
+  pathname: string,
+  role: UserRole,
+): boolean {
+  if (isWithinRoute(pathname, "/dashboard/admin")) return role === "admin";
+  if (isWithinRoute(pathname, "/dashboard/seller")) return role === "seller";
+  if (isWithinRoute(pathname, "/dashboard/buyer")) {
     return role === "buyer" || role === "seller";
   }
+  if (isWithinRoute(pathname, "/profile")) return true;
   if (isWithinRoute(pathname, "/checkout")) {
     return role === "buyer" || role === "seller";
   }
