@@ -76,9 +76,9 @@ pixelmart-client/
 
 - Server Components by default; add `"use client"` only for interactivity.
 - Use the `@/` alias for imports from `src/`.
-- Design tokens live in `src/app/globals.css` (`--pm-*` variables); use semantic tokens instead of raw hex values.
+- Design tokens live in `src/styles/tokens.css` (`--pm-*` variables) and are bridged to Tailwind/shadcn in `src/app/globals.css`; use semantic utilities (`bg-surface`, `text-secondary`, `border-strong`, etc.) instead of raw hex values.
 - Fonts: Space Grotesk for headings (`font-heading`), Inter for body (`font-sans`), loaded with `next/font`.
-- Dark theme is the default (`<html className="dark">`); light tokens are defined for a future theme toggle.
+- Dark theme is the default (`<html data-theme="dark">`); `ThemeProvider` switches `data-theme` and persists `pixelmart-theme` in `localStorage` with a pre-paint inline script.
 - Respect reduced motion: `AppProviders` sets `MotionConfig reducedMotion="user"` and `globals.css` disables non-essential animation.
 - Client UI never enforces security rules; authorization, pricing and ownership are validated by the API.
 

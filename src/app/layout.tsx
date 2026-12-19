@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import { cn } from "@/lib/utils";
+import { DEFAULT_THEME, themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,19 +24,25 @@ export const metadata: Metadata = {
   },
   description:
     "PixelMart is an AI-powered, multi-vendor marketplace for digital products.",
+  applicationName: "PixelMart",
 };
 
 export const viewport: Viewport = {
   themeColor: "#121212",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={cn("dark", inter.variable, spaceGrotesk.variable)}
+      data-theme={DEFAULT_THEME}
+      suppressHydrationWarning
+      className={cn(inter.variable, spaceGrotesk.variable)}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-svh bg-background font-sans text-foreground antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
