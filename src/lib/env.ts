@@ -1,4 +1,15 @@
 const DEFAULT_API_URL = "/api/v1";
+const googleAuthSetting = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED;
+
+if (
+  googleAuthSetting !== undefined &&
+  googleAuthSetting !== "true" &&
+  googleAuthSetting !== "false"
+) {
+  throw new Error(
+    "NEXT_PUBLIC_GOOGLE_AUTH_ENABLED must be either true or false.",
+  );
+}
 
 /**
  * Accepts either an absolute API base URL or a same-origin absolute path.
@@ -40,4 +51,5 @@ function normalizeApiUrl(rawValue: string | undefined): string {
 
 export const env = Object.freeze({
   apiUrl: normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL),
+  googleAuthEnabled: googleAuthSetting === "true",
 });

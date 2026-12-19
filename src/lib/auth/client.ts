@@ -345,8 +345,13 @@ export async function signIn(input: SignInInput): Promise<AuthUser> {
   return mapUser(data.user);
 }
 
-export async function signInWithGoogle(): Promise<void> {
-  const result = await authClient.signIn.social({ provider: "google" });
+export async function signInWithGoogle(
+  callbackURL?: string,
+): Promise<void> {
+  const result = await authClient.signIn.social({
+    provider: "google",
+    ...(callbackURL !== undefined ? { callbackURL } : {}),
+  });
   if (result.error !== null) throw authError(result.error);
   clearAccessToken();
   announceSessionChange();
