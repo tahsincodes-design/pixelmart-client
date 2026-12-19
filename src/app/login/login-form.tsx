@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import Link from "next/link";
@@ -8,11 +8,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { useAuthSession } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { env } from "@/lib/env";
 import { AuthClientError, signIn, signInWithGoogle } from "@/lib/auth/client";
-import { getAuthRedirect, getRegisterHref } from "@/lib/auth/redirect";
+import {
+  getAuthRedirectForRole,
+  getLoginHref,
+  getRegisterHref,
+} from "@/lib/auth/redirect";
 import { toast } from "sonner";
 
 const loginSchema = z.object({
@@ -41,8 +46,8 @@ function loginErrorMessage(error: unknown): string {
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { session, isLoading: sessionLoading } = useAuthSession();
   const next = searchParams.get("next");
-  const destination = getAuthRedirect(next);
   const registerHref = getRegisterHref(next);
   const [formError, setFormError] = useState<string | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -54,13 +59,40 @@ export function LoginForm() {
   });
   const busy = form.formState.isSubmitting || googlePending;
   const errors = form.formState.errors;
+  const hasSession = session !== null;
+
+  useEffect(() => {
+    if (
+      sessionLoading ||
+      session === null ||
+      session.session.expiresAt.getTime() <= Date.now()
+    ) {
+      return;
+    }
+
+    router.replace(getAuthRedirectForRole(next, session.user.role));
+  }, [next, router, session, sessionLoading]);
+
+  if (sessionLoading || hasSession) {
+    return (
+      <AuthShell>
+        <div role="status" className="flex items-center gap-3 text-body text-secondary">
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          {hasSession ? "Opening your account…" : "Checking your session…"}
+        </div>
+      </AuthShell>
+    );
+  }
 
   async function onSubmit(values: LoginFields) {
     setFormError(null);
     try {
-      await signIn({ email: values.email.trim(), password: values.password });
+      const user = await signIn({
+        email: values.email.trim(),
+        password: values.password,
+      });
       toast.success("You’re signed in.");
-      router.replace(destination);
+      router.replace(getAuthRedirectForRole(next, user.role));
     } catch (error) {
       const message = loginErrorMessage(error);
       setFormError(message);
@@ -73,7 +105,7 @@ export function LoginForm() {
     setFormError(null);
     setGooglePending(true);
     try {
-      await signInWithGoogle(destination);
+      await signInWithGoogle(getLoginHref(next));
     } catch (error) {
       const message = loginErrorMessage(error);
       setFormError(message);
