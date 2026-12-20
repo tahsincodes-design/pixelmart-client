@@ -856,7 +856,7 @@ export function SellerProductsWorkspace() {
   );
 
   return (
-    <section className="container-page py-10 sm:py-14">
+    <main id="main-content" className="container-page py-10 sm:py-14">
       <div className="flex flex-col justify-between gap-6 border-b border-default pb-7 sm:flex-row sm:items-end">
         <div>
           <p className="text-body-sm text-secondary">Seller workspace</p>
@@ -1207,6 +1207,6 @@ export function SellerProductsWorkspace() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </main>
   );
 }

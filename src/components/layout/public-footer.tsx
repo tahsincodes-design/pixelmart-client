@@ -38,10 +38,17 @@ export function PublicFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/products?sort=price_asc" className={linkClass}>
-                  Products by price
+                <Link href="/products?sort=newest" className={linkClass}>
+                  Recently added
                 </Link>
               </li>
+              {(user?.role === "buyer" || user?.role === "seller") && (
+                <li>
+                  <Link href="/cart" className={linkClass}>
+                    Shopping cart
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
 
@@ -64,6 +71,13 @@ export function PublicFooter() {
                       Your profile
                     </Link>
                   </li>
+                  {(user.role === "buyer" || user.role === "seller") && (
+                    <li>
+                      <Link href="/orders" className={linkClass}>
+                        Your orders
+                      </Link>
+                    </li>
+                  )}
                 </>
               ) : (
                 <>

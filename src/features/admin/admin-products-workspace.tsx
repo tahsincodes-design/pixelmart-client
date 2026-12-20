@@ -238,7 +238,7 @@ export function AdminProductsWorkspace() {
   const needsReason = decision === "reject" || decision === "unpublish";
 
   return (
-    <section className="container-dashboard px-gutter py-8 sm:py-12">
+    <main id="main-content" className="container-dashboard px-gutter py-8 sm:py-12">
       <header className="relative overflow-hidden border-y border-default py-8 sm:py-10">
         <div className="absolute inset-y-0 left-0 w-1 bg-action-primary" aria-hidden="true" />
         <div className="pl-5 sm:pl-7">
@@ -616,7 +616,7 @@ export function AdminProductsWorkspace() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </main>
   );
 }
 

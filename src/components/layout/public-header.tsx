@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LoaderCircle, Menu, ShoppingCart, X } from "lucide-react";
+import {
+  ChevronDown,
+  CircleUserRound,
+  LoaderCircle,
+  Menu,
+  Search,
+  ShoppingCart,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -60,12 +68,13 @@ export function PublicHeader() {
   const user = hydrated ? (session?.user ?? null) : null;
   const sessionPending = !hydrated || isLoading;
   const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
+  const accountName = user?.name.trim() || "Account";
   const navLinks =
     user !== null && (user.role === "buyer" || user.role === "seller")
       ? [...NAV_LINKS, { href: "/orders", label: "Orders" }]
       : NAV_LINKS;
   const cartCount = cart?.itemCount ?? 0;
-  const showCart = user === null || user.role === "buyer" || user.role === "seller";
+  const showCart = user?.role === "buyer" || user?.role === "seller";
 
   return (
     <header className="sticky top-0 z-header border-b border-default bg-canvas">
@@ -109,11 +118,24 @@ export function PublicHeader() {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/products"
+            aria-label="Search products"
+            onClick={() => setMobileOpen(false)}
+            className={cn(
+              "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground sm:px-3",
+              focusRing,
+            )}
+          >
+            <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <span className="hidden text-label sm:inline">Search</span>
+          </Link>
           {showCart && (
             <Link
               href="/cart"
               aria-current={pathname === "/cart" ? "page" : undefined}
               aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : ""}`}
+              onClick={() => setMobileOpen(false)}
               className={cn(
                 "relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground sm:px-3",
                 focusRing,
@@ -121,7 +143,7 @@ export function PublicHeader() {
             >
               <ShoppingCart aria-hidden="true" className="size-5" strokeWidth={1.75} />
               <span className="hidden text-label sm:inline">Cart</span>
-              {cartCount > 0 && (
+              {user !== null && cartCount > 0 && (
                 <span className="min-w-5 rounded-full bg-action-primary px-1 text-center text-meta font-semibold leading-5 text-action-foreground">
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
@@ -137,34 +159,52 @@ export function PublicHeader() {
                 className="pm-skeleton inline-block h-9 w-36 rounded-sm bg-raised"
               />
             ) : user !== null && dashboard !== null ? (
-              <>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-10 rounded-sm border-strong bg-raised px-3.5 text-button text-foreground hover:bg-inset"
+              <details className="group relative">
+                <summary
+                  className={cn(
+                    "flex h-11 cursor-pointer list-none items-center gap-2 rounded-sm px-3 text-label text-foreground transition-colors duration-(--pm-motion-fast) hover:bg-raised [&::-webkit-details-marker]:hidden",
+                    focusRing,
+                  )}
                 >
-                  <Link href={dashboard.href}>{dashboard.label}</Link>
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={signingOut}
-                  onClick={() => void handleSignOut()}
-                  className="h-10 rounded-sm px-3 text-button text-secondary hover:bg-raised hover:text-foreground"
-                >
-                  {signingOut ? (
-                    <>
+                  <CircleUserRound aria-hidden="true" className="size-4 text-secondary" />
+                  <span className="max-w-32 truncate">{accountName}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-4 text-secondary transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <div className="absolute right-0 top-full z-dropdown mt-2 w-64 border border-default bg-surface p-2 shadow-md">
+                  <p className="truncate px-3 py-2 text-meta text-secondary">
+                    {user.email}
+                  </p>
+                  <Link
+                    href={dashboard.href}
+                    className="flex min-h-11 items-center rounded-sm px-3 text-body-sm text-foreground hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
+                  >
+                    {dashboard.label}
+                  </Link>
+                  <Link
+                    href="/profile"
+                    className="flex min-h-11 items-center rounded-sm px-3 text-body-sm text-foreground hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
+                  >
+                    Your profile
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={signingOut}
+                    onClick={() => void handleSignOut()}
+                    className="flex min-h-11 w-full items-center gap-2 rounded-sm px-3 text-left text-body-sm text-secondary hover:bg-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring disabled:opacity-60"
+                  >
+                    {signingOut && (
                       <LoaderCircle
                         aria-hidden="true"
                         className="size-4 animate-spin motion-reduce:animate-none"
                       />
-                      Signing out…
-                    </>
-                  ) : (
-                    "Sign out"
-                  )}
-                </Button>
-              </>
+                    )}
+                    {signingOut ? "Signing out…" : "Sign out"}
+                  </button>
+                </div>
+              </details>
             ) : (
               <>
                 <Button
@@ -252,6 +292,18 @@ export function PublicHeader() {
                       onClick={() => setMobileOpen(false)}
                     >
                       {dashboard.label}
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    className="h-12 w-full justify-start rounded-sm px-3 text-button text-secondary hover:bg-raised hover:text-foreground"
+                  >
+                    <Link
+                      href="/profile"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      Your profile
                     </Link>
                   </Button>
                   <Button

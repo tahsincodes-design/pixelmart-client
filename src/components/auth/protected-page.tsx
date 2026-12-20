@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signOut, type UserRole } from "@/lib/auth/client";
 import { toast } from "sonner";
@@ -50,45 +49,10 @@ export function ProtectedPage({
   authorized,
   children,
 }: ProtectedPageProps) {
-  const { isSigningOut, handleSignOut } = useSignOut();
-
   return (
-    <main className="min-h-svh bg-canvas">
-      <header className="border-b border-default bg-surface">
-        <div className="container-page flex min-h-16 items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="rounded-sm font-heading text-h4 font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
-          >
-            PixelMart
-          </Link>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSigningOut}
-            onClick={() => void handleSignOut()}
-          >
-            {isSigningOut ? (
-              <>
-                <LoaderCircle
-                  aria-hidden="true"
-                  className="size-4 animate-spin motion-reduce:animate-none"
-                />
-                Signing out…
-              </>
-            ) : (
-              "Sign out"
-            )}
-          </Button>
-        </div>
-      </header>
-
-      <section
-        className={
-          children === undefined ? "container-page py-16 sm:py-24" : undefined
-        }
-      >
-        {!authorized ? (
+    <div className="min-h-full bg-canvas">
+      {!authorized ? (
+        <main id="main-content" className="container-page py-16 sm:py-24">
           <div
             role="alert"
             className="max-w-measure border-l-2 border-danger-border pl-5"
@@ -102,13 +66,15 @@ export function ProtectedPage({
             </p>
             <Link
               href={ROLE_HOME_PATH[role]}
-              className="mt-6 inline-flex rounded-sm text-label text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="mt-6 inline-flex min-h-11 items-center rounded-sm text-label text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               Go to your dashboard
             </Link>
           </div>
-        ) : (
-          children ?? (
+        </main>
+      ) : (
+        children ?? (
+          <main id="main-content" className="container-page py-16 sm:py-24">
             <div className="max-w-measure">
               <p className="text-body-sm text-secondary">
                 Signed in as {role}
@@ -117,14 +83,13 @@ export function ProtectedPage({
                 {title}
               </h1>
               <p className="mt-5 text-body text-secondary">
-                This area is ready for its next step. Dashboard features are not
-                available yet.
+                Your account is ready to use.
               </p>
             </div>
-          )
-        )}
-      </section>
-    </main>
+          </main>
+        )
+      )}
+    </div>
   );
 }
 
@@ -138,7 +103,10 @@ export function ProtectedRouteStatus({
   const isBlocked = status === "blocked";
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-canvas px-gutter py-12">
+    <main
+      id="main-content"
+      className="flex min-h-svh items-center justify-center bg-canvas px-gutter py-12"
+    >
       <section className="w-full max-w-status border-l-2 border-danger-border pl-5">
         <h1 className="font-heading text-h2 font-bold tracking-[-0.03em]">
           {isBlocked ? "This account is blocked." : "We can’t verify your session."}

@@ -1,4 +1,5 @@
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { BuyerDashboard } from "@/components/dashboard/buyer-dashboard";
 
 export default function BuyerDashboardPage() {
   return (
@@ -6,6 +7,8 @@ export default function BuyerDashboardPage() {
       pathname="/dashboard/buyer"
       title="Buyer dashboard"
       allowedRoles={["buyer", "seller"]}
-    />
+    >
+      <BuyerDashboard />
+    </ProtectedRoute>
   );
 }
