@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PreviewImage } from "@/components/catalog/preview-image";
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { formatMoney } from "@/lib/format";
 import type { PublicProductCard } from "@/types/catalog";
 
@@ -30,7 +31,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <Link
             href={`/products/${product.slug}`}
             title={product.title}
-            className="line-clamp-2 rounded-xs underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus-ring"
+            className="line-clamp-2 rounded-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             {product.title}
           </Link>
@@ -40,11 +41,16 @@ export function ProductCard({ product }: ProductCardProps) {
           by {sellerName}
         </p>
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
           <p className="font-heading text-price font-semibold tabular-nums text-foreground">
             <span className="sr-only">Price: </span>
             {formatMoney(product.priceMinor, product.currency)}
           </p>
+          <AddToCartButton
+            productId={product.id}
+            productTitle={product.title}
+            className="relative z-10 h-10 rounded-sm px-3 text-meta"
+          />
         </div>
       </div>
     </article>

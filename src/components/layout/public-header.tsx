@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LoaderCircle, Menu, X } from "lucide-react";
+import { LoaderCircle, Menu, ShoppingCart, X } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useAuthSession } from "@/components/providers/auth-provider";
+import { useCart } from "@/components/providers/cart-provider";
 import { Button } from "@/components/ui/button";
 import { ROLE_DASHBOARD } from "@/features/auth/role-links";
 import { signOut } from "@/lib/auth/client";
@@ -23,6 +24,7 @@ export function PublicHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { session, isLoading } = useAuthSession();
+  const { cart } = useCart();
   const hydrated = useHydrated();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -58,6 +60,8 @@ export function PublicHeader() {
   const user = hydrated ? (session?.user ?? null) : null;
   const sessionPending = !hydrated || isLoading;
   const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
+  const cartCount = cart?.itemCount ?? 0;
+  const showCart = user === null || user.role === "buyer" || user.role === "seller";
 
   return (
     <header className="sticky top-0 z-header border-b border-default bg-canvas">
@@ -101,6 +105,25 @@ export function PublicHeader() {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          {showCart && (
+            <Link
+              href="/cart"
+              aria-current={pathname === "/cart" ? "page" : undefined}
+              aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : ""}`}
+              className={cn(
+                "relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground sm:px-3",
+                focusRing,
+              )}
+            >
+              <ShoppingCart aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              <span className="hidden text-label sm:inline">Cart</span>
+              {cartCount > 0 && (
+                <span className="min-w-5 rounded-full bg-action-primary px-1 text-center text-meta font-semibold leading-5 text-action-foreground">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
+          )}
           <ThemeToggle />
 
           <div className="hidden items-center gap-2 lg:flex">

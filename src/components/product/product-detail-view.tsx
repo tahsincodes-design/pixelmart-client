@@ -7,13 +7,13 @@ import {
   Info,
   LoaderCircle,
   Lock,
-  ShoppingCart,
 } from "lucide-react";
 import { useAuthSession } from "@/components/providers/auth-provider";
 import { ErrorPanel } from "@/components/feedback/error-panel";
 import { ProductDetailSkeleton } from "@/components/feedback/catalog-skeletons";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductNotFound } from "@/components/product/product-not-found";
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Button } from "@/components/ui/button";
 import { ROLE_DASHBOARD } from "@/features/auth/role-links";
 import {
@@ -57,7 +57,6 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
   const hydrated = useHydrated();
   const authPending = !hydrated || authLoading;
   const sellerHeadingId = useId();
-  const cartNoteId = useId();
 
   const slugIsValid = isProductSlug(slug);
   const [reloadToken, setReloadToken] = useState(0);
@@ -340,36 +339,15 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
                     </Button>
                   )}
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled
-                    aria-describedby={cartNoteId}
-                    className={`${secondaryCtaClass} disabled:border-default disabled:bg-surface disabled:text-disabled disabled:opacity-100`}
-                  >
-                    <ShoppingCart
-                      aria-hidden="true"
-                      className="size-4"
-                      strokeWidth={1.75}
-                    />
-                    Add to cart
-                  </Button>
+                  <AddToCartButton
+                    productId={product.id}
+                    productTitle={product.title}
+                    className={secondaryCtaClass}
+                  />
                 </div>
 
-                <p
-                  id={cartNoteId}
-                  className="mt-2.5 flex items-start gap-1.5 text-meta text-muted-foreground"
-                >
-                  <Info
-                    aria-hidden="true"
-                    className="mt-0.5 size-3.5 shrink-0"
-                    strokeWidth={1.75}
-                  />
-                  <span>
-                    {role === null
-                      ? "You’ll sign in before checkout. Cart isn’t connected yet, so items can’t be added or saved."
-                      : "Checkout isn’t connected yet, so no payment will be taken. Cart isn’t available yet."}
-                  </span>
+                <p className="mt-2.5 text-meta text-muted-foreground">
+                  Prices are checked again before checkout.
                 </p>
               </>
             )}

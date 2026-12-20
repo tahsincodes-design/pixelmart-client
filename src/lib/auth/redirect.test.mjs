@@ -17,10 +17,13 @@ test("dashboard routes follow the approved role permissions", () => {
   assert.equal(isRoleAuthorizedForPath("/dashboard/admin", "seller"), false);
 });
 
-test("profile and checkout apply their documented role permissions", () => {
+test("profile, cart and checkout apply their documented role permissions", () => {
   for (const role of ["buyer", "seller", "admin"]) {
     assert.equal(isRoleAuthorizedForPath("/profile", role), true);
   }
+  assert.equal(isRoleAuthorizedForPath("/cart", "buyer"), true);
+  assert.equal(isRoleAuthorizedForPath("/cart", "seller"), true);
+  assert.equal(isRoleAuthorizedForPath("/cart", "admin"), false);
   assert.equal(isRoleAuthorizedForPath("/checkout", "buyer"), true);
   assert.equal(isRoleAuthorizedForPath("/checkout", "seller"), true);
   assert.equal(isRoleAuthorizedForPath("/checkout", "admin"), false);
@@ -37,6 +40,14 @@ test("login redirects unauthorized next paths to the role dashboard", () => {
   );
   assert.equal(
     getAuthRedirectForRole("/checkout", "admin"),
+    "/dashboard/admin",
+  );
+  assert.equal(
+    getAuthRedirectForRole("/cart?buy=67a000000000000000000001", "buyer"),
+    "/cart?buy=67a000000000000000000001",
+  );
+  assert.equal(
+    getAuthRedirectForRole("/cart?buy=67a000000000000000000001", "admin"),
     "/dashboard/admin",
   );
 });

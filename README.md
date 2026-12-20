@@ -38,6 +38,8 @@ Local development sends `/api/auth/*` and `/api/v1/*` through the Next.js rewrit
 
 The Better Auth client persists sessions only through the HttpOnly cookie. For protected REST requests it obtains a short-lived JWT through `/api/auth/token`, keeps it in memory only, and refreshes it from the cookie session when needed. It never uses local or session storage for tokens.
 
+The shopping cart is also server-persisted for authenticated Buyers and Sellers through `/api/v1/cart`; the browser keeps only its current display state in memory. Guest add-to-cart links carry a temporary `?buy=<productId>` redirect hint through sign-in, but no guest cart is stored. Cart totals are indicative and checkout must revalidate product availability, ownership and database prices.
+
 Private frontend routes are checked on the server against the current Better Auth session and role. Buyers and Sellers may open `/dashboard/buyer`; only Sellers may open `/dashboard/seller`; only Admins may open `/dashboard/admin`; `/profile` is available to every role; `/checkout` is available to Buyers and Sellers, not Admins. The server check rejects blocked accounts and expired sessions, and does not replace authorization on protected API routes.
 
 See `.env.example` for local placeholders.
