@@ -1,0 +1,58 @@
+import { api, type PaginationMeta } from "./client";
+import type {
+  AdminProduct,
+  AdminProductListParams,
+  AdminProductModerationAction,
+} from "@/types/admin";
+
+type RequestOptions = {
+  signal?: AbortSignal;
+};
+
+/** `GET /api/v1/admin/products` — cross-seller moderation queue. */
+export function getAdminProducts(
+  params: AdminProductListParams = {},
+  options: RequestOptions = {},
+): Promise<{ data: AdminProduct[]; meta: PaginationMeta }> {
+  return api.getCollection<AdminProduct[]>("/admin/products", {
+    query: {
+      status: params.status,
+      sellerId: params.sellerId,
+      categoryId: params.categoryId,
+      q: params.q,
+      page: params.page,
+      limit: params.limit,
+    },
+    signal: options.signal,
+    authenticated: true,
+  });
+}
+
+/** `GET /api/v1/admin/products/:id` — safe moderation detail. */
+export function getAdminProduct(
+  id: string,
+  options: RequestOptions = {},
+): Promise<AdminProduct> {
+  return api.get<AdminProduct>(`/admin/products/${encodeURIComponent(id)}`, {
+    signal: options.signal,
+    authenticated: true,
+  });
+}
+
+/** `POST /api/v1/admin/products/:id/moderation` — guarded admin decision. */
+export function moderateAdminProduct(
+  id: string,
+  action: AdminProductModerationAction,
+  reason?: string,
+): Promise<AdminProduct> {
+  return api.post<AdminProduct>(
+    `/admin/products/${encodeURIComponent(id)}/moderation`,
+    {
+      body: {
+        action,
+        ...(reason !== undefined ? { reason } : {}),
+      },
+      authenticated: true,
+    },
+  );
+}

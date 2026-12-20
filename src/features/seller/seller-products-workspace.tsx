@@ -850,8 +850,9 @@ export function SellerProductsWorkspace() {
   const pageCount = meta?.totalPages ?? 0;
   const showSubmissionBlocker = products.some(
     (product) =>
-      ["draft", "rejected"].includes(product.status) ||
-      (product.status === "approved" && !product.published),
+      (["draft", "rejected"].includes(product.status) ||
+        (product.status === "approved" && !product.published)) &&
+      (product.deliverable === null || product.previewMedia.length === 0),
   );
 
   return (
@@ -920,7 +921,7 @@ export function SellerProductsWorkspace() {
 
       {showSubmissionBlocker && (
         <div className="mt-6 border-l-2 border-info-border bg-info-bg px-4 py-3 text-body-sm text-info">
-          Product review requires a private deliverable file. File-upload storage is not available yet, so listings without one cannot be submitted.
+          A private deliverable and at least one preview image are required before a product can be submitted for review.
         </div>
       )}
 
@@ -1010,6 +1011,18 @@ export function SellerProductsWorkspace() {
                       {product.status === "rejected" && product.moderation.reason !== null && (
                         <p className="mt-2 text-body-sm text-danger">
                           Review note: {product.moderation.reason}
+                        </p>
+                      )}
+                      {product.status === "pending_review" && product.moderation.submittedAt !== null && (
+                        <p className="mt-2 text-body-sm text-warning">
+                          Submitted {formatDate(product.moderation.submittedAt)} · waiting for admin review.
+                        </p>
+                      )}
+                      {product.status === "approved" && (
+                        <p className="mt-2 text-body-sm text-success">
+                          {product.published
+                            ? "Approved and visible in the marketplace."
+                            : "Approved but not public. Submit again to request publication."}
                         </p>
                       )}
                       <p className="mt-1 text-meta text-secondary">
