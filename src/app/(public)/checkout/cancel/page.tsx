@@ -1,24 +1,32 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Suspense } from "react";
+import {
+  CheckoutReturnLoading,
+  CheckoutReturnStatus,
+} from "@/components/checkout/checkout-return-status";
 
-export default function CheckoutCancelPage() {
+type CheckoutReturnPageProps = {
+  searchParams: Promise<{ order_id?: string | string[] }>;
+};
+
+async function CheckoutCancelPageContent({
+  searchParams,
+}: CheckoutReturnPageProps) {
+  const params = await searchParams;
+  const value = Array.isArray(params.order_id)
+    ? params.order_id[0]
+    : params.order_id;
+  const orderId =
+    value !== undefined && /^[a-f\d]{24}$/i.test(value)
+      ? value.toLowerCase()
+      : null;
+
+  return <CheckoutReturnStatus mode="cancel" orderId={orderId} />;
+}
+
+export default function CheckoutCancelPage(props: CheckoutReturnPageProps) {
   return (
-    <main id="main-content" className="container-page py-14 lg:py-20">
-      <section className="max-w-measure border-l-2 border-warning-border pl-5 sm:pl-7">
-        <h1 className="font-heading text-h1 font-bold tracking-[-0.035em] text-foreground">
-          Checkout wasn’t completed
-        </h1>
-        <p className="mt-4 text-body text-secondary">
-          No product access has been granted. You can return to your cart and
-          reopen the pending Stripe checkout.
-        </p>
-        <Button
-          asChild
-          className="mt-7 h-11 rounded-sm bg-action-primary px-4 text-button text-action-foreground hover:bg-action-primary-hover"
-        >
-          <Link href="/checkout">Return to checkout</Link>
-        </Button>
-      </section>
-    </main>
+    <Suspense fallback={<CheckoutReturnLoading />}>
+      <CheckoutCancelPageContent {...props} />
+    </Suspense>
   );
 }
