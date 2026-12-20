@@ -5,8 +5,11 @@ import {
   Archive,
   ArrowLeft,
   ArrowRight,
+  FileCheck2,
+  FileUp,
   ImagePlus,
   LoaderCircle,
+  LockKeyhole,
   Pencil,
   Plus,
   Search,
@@ -26,8 +29,10 @@ import {
   getSellerProduct,
   getSellerProducts,
   submitSellerProduct,
+  uploadSellerProductDeliverable,
   unpublishSellerProduct,
   updateSellerProduct,
+  type SellerDeliverableUploadResult,
 } from "@/lib/api/seller";
 import { ApiError, type PaginationMeta } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -40,6 +45,8 @@ import {
 } from "@/types/seller";
 
 const PAGE_SIZE = 24;
+const MAX_DELIVERABLE_BYTES = 50 * 1024 * 1024;
+const DELIVERABLE_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3", ".mp4", ".webm"];
 const STATUS_LABELS: Record<SellerProductStatus, string> = {
   draft: "Draft",
   pending_review: "In review",
@@ -99,6 +106,11 @@ function apiErrorMessage(error: unknown): string {
     : "The request could not be completed. Try again.";
 }
 
+function formatFileSize(sizeBytes: number): string {
+  if (sizeBytes < 1024 * 1024) return `${Math.max(1, Math.round(sizeBytes / 1024))} KB`;
+  return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 function isAborted(error: unknown): boolean {
   return error instanceof ApiError && error.code === "REQUEST_ABORTED";
 }
@@ -127,6 +139,7 @@ type ProductEditorProps = {
   onOpenChange: (open: boolean) => void;
   onSave: (input: SellerProductInput) => void;
   onRetryCategories: () => void;
+  onUploadComplete: (result: SellerDeliverableUploadResult) => void;
 };
 
 function ProductEditor({
@@ -139,9 +152,17 @@ function ProductEditor({
   onOpenChange,
   onSave,
   onRetryCategories,
+  onUploadComplete,
 }: ProductEditorProps) {
   const [draft, setDraft] = useState<ProductDraft>(() => draftFromProduct(product));
   const [localError, setLocalError] = useState<string | null>(null);
+  const [deliverable, setDeliverable] = useState(() => product?.deliverable ?? null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploading, setUploading] = useState(false);
+  const [uploadComplete, setUploadComplete] = useState(false);
+  const [confirmReplacement, setConfirmReplacement] = useState(false);
 
   function change<K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -156,8 +177,64 @@ function ProductEditor({
     }));
   }
 
+  async function uploadFile(file: File) {
+    if (product === null) return;
+    setUploading(true);
+    setUploadError(null);
+    setUploadProgress(0);
+    setUploadComplete(false);
+    try {
+      const result = await uploadSellerProductDeliverable(
+        product.id,
+        file,
+        setUploadProgress,
+      );
+      setDeliverable(result.deliverable);
+      setSelectedFile(null);
+      setUploadComplete(true);
+      onUploadComplete(result);
+      toast.success("Private deliverable uploaded.");
+    } catch (error) {
+      setUploadError(apiErrorMessage(error));
+      toast.error(apiErrorMessage(error));
+    } finally {
+      setUploading(false);
+      setConfirmReplacement(false);
+    }
+  }
+
+  function chooseFile(file: File | undefined) {
+    if (file === undefined) return;
+    setSelectedFile(file);
+    setUploadError(null);
+    setUploadComplete(false);
+    const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+    if (file.size < 1 || file.size > MAX_DELIVERABLE_BYTES) {
+      setUploadError("Choose a non-empty file no larger than 50 MiB.");
+      return;
+    }
+    if (!DELIVERABLE_EXTENSIONS.includes(extension)) {
+      setUploadError("This filename type is not accepted. Choose PDF, JPEG, PNG, WebP, MP3, MP4 or WebM.");
+      return;
+    }
+    if (deliverable !== null) {
+      setConfirmReplacement(true);
+      return;
+    }
+    void uploadFile(file);
+  }
+
+  const uploadPending =
+    uploading ||
+    confirmReplacement ||
+    (selectedFile !== null && uploadError !== null);
+
   function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (uploadPending) {
+      setLocalError("Finish or discard the selected file before saving this product.");
+      return;
+    }
     if (draft.categoryId === "") {
       setLocalError("Choose an active product category.");
       return;
@@ -185,7 +262,13 @@ function ProductEditor({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && uploading) return;
+        onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>{product === null ? "Create a product" : "Edit product"}</DialogTitle>
@@ -206,12 +289,12 @@ function ProductEditor({
                   ))}
                 </ul>
               )}
-              {localError !== null && (
-                <p role="alert" className="mb-5 text-body-sm text-danger">
-                  {localError}
-                </p>
-              )}
             </div>
+          )}
+          {localError !== null && (
+            <p role="alert" className="mb-5 text-body-sm text-danger">
+              {localError}
+            </p>
           )}
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -439,18 +522,153 @@ function ProductEditor({
                 onChange={(event) => change("releaseNotes", event.target.value)}
               />
             </label>
+
+            <section
+              aria-labelledby="deliverable-title"
+              className="sm:col-span-2 border-l-2 border-info-border bg-info-bg p-4 sm:p-5"
+            >
+              <div className="flex items-start gap-3">
+                <LockKeyhole aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-info" />
+                <div className="min-w-0 flex-1">
+                  <h3 id="deliverable-title" className="text-label font-semibold text-foreground">
+                    Private deliverable
+                  </h3>
+                  <p className="mt-1 max-w-measure-deck text-body-sm text-secondary">
+                    Only buyers with a confirmed paid order can download this file. It is never shown publicly.
+                  </p>
+                  <p className="mt-2 text-meta text-secondary">
+                    PDF, JPEG, PNG, WebP, MP3, MP4 or WebM · up to 50 MiB
+                  </p>
+
+                  {deliverable !== null ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-foreground">
+                      <FileCheck2 aria-hidden="true" className="size-4 shrink-0 text-success" />
+                      <span className="break-all font-medium">{deliverable.originalFilename}</span>
+                      <span className="text-secondary">{formatFileSize(deliverable.sizeBytes)}</span>
+                    </div>
+                  ) : product === null ? (
+                    <p className="mt-3 text-body-sm text-secondary">
+                      Save this draft first. You can attach its private file as soon as it has been created.
+                    </p>
+                  ) : (
+                    <p className="mt-3 text-body-sm text-secondary">
+                      No private file attached. Add one before submitting for review.
+                    </p>
+                  )}
+
+                  {product !== null && (
+                    <div className="mt-4">
+                      <label className="block text-label font-medium text-foreground">
+                        {deliverable === null ? "Choose a file" : "Choose a replacement"}
+                        <Input
+                          className="mt-2 max-w-xl bg-surface"
+                          type="file"
+                          accept={DELIVERABLE_EXTENSIONS.join(",")}
+                          disabled={uploading || busy}
+                          onChange={(event) => {
+                            chooseFile(event.currentTarget.files?.[0]);
+                            event.currentTarget.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
+                  )}
+
+                  {confirmReplacement && selectedFile !== null && (
+                    <div className="mt-3 border border-warning-border bg-surface p-3">
+                      <p className="text-body-sm text-foreground">
+                        Replace the current file with <strong>{selectedFile.name}</strong> ({formatFileSize(selectedFile.size)})?
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={uploading}
+                          onClick={() => void uploadFile(selectedFile)}
+                        >
+                          Replace deliverable
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setSelectedFile(null);
+                            setConfirmReplacement(false);
+                          }}
+                        >
+                          Keep current file
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {uploading && (
+                    <div className="mt-3" aria-live="polite">
+                      <div className="flex items-center justify-between gap-3 text-body-sm text-secondary">
+                        <span>Uploading {selectedFile?.name ?? "file"}</span>
+                        <span>{uploadProgress}%</span>
+                      </div>
+                      <div
+                        className="mt-2 h-2 overflow-hidden bg-surface"
+                        role="progressbar"
+                        aria-label="Private file upload progress"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={uploadProgress}
+                      >
+                        <div
+                          className="h-full bg-info transition-[width]"
+                          style={{ width: `${uploadProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {uploadComplete && (
+                    <p role="status" className="mt-3 text-body-sm text-success">
+                      Private deliverable uploaded.
+                    </p>
+                  )}
+                  {uploadError !== null && (
+                    <div className="mt-3 flex flex-wrap items-center gap-3" role="alert">
+                      <p className="text-body-sm text-danger">{uploadError}</p>
+                      {selectedFile !== null && !uploading && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedFile(null);
+                            setUploadError(null);
+                            setConfirmReplacement(false);
+                          }}
+                        >
+                          Discard selection
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <FileUp aria-hidden="true" className="hidden size-5 shrink-0 text-secondary sm:block" />
+              </div>
+            </section>
           </div>
           <DialogFooter className="mx-[-1.25rem] mt-6 px-5 sm:mx-[-1.5rem] sm:px-6">
             <Button
               type="button"
               variant="outline"
-              disabled={busy}
+              disabled={busy || uploading}
               onClick={() => onOpenChange(false)}
               className="h-11"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={busy || categories.length === 0} className="h-11">
+            <Button
+              type="submit"
+              disabled={busy || categories.length === 0 || uploadPending}
+              className="h-11"
+            >
               {busy ? (
                 <>
                   <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
@@ -562,8 +780,13 @@ export function SellerProductsWorkspace() {
     setSaveError(null);
     try {
       if (editorProduct === null) {
-        await createSellerProduct(input);
-        toast.success("Draft saved.");
+        const created = await createSellerProduct(input);
+        setEditorProduct(created);
+        toast.success("Draft saved. Add a private deliverable before submitting.");
+        setLoading(true);
+        setListError(null);
+        setReloadKey((value) => value + 1);
+        return;
       } else {
         await updateSellerProduct(editorProduct.id, input);
         toast.success("Product changes saved.");
@@ -912,6 +1135,19 @@ export function SellerProductsWorkspace() {
         }}
         onSave={(input) => void saveProduct(input)}
         onRetryCategories={refreshProducts}
+        onUploadComplete={(result) => {
+          setEditorProduct((current) =>
+            current === null
+              ? current
+              : {
+                  ...current,
+                  deliverable: result.deliverable,
+                  status: result.status,
+                  published: result.published,
+                },
+          );
+          refreshProducts();
+        }}
       />
 
       <Dialog
