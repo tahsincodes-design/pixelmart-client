@@ -361,6 +361,130 @@ export class ApiClient {
     return this.request<T>(path, { ...options, method: "GET" });
   }
 
+  async getBlob(
+    path: string,
+    options: Omit<ApiRequestOptions, "method" | "body"> = {},
+  ): Promise<{ blob: Blob; headers: Headers }> {
+    const {
+      query,
+      headers,
+      signal: callerSignal,
+      timeoutMs = this.defaultTimeoutMs,
+      authenticated = false,
+      ...requestInit
+    } = options;
+    const url = `${joinUrl(this.baseUrl, path)}${buildQuery(query)}`;
+    const controller = new AbortController();
+    let didTimeout = false;
+    const timeoutId =
+      timeoutMs > 0
+        ? setTimeout(() => {
+            didTimeout = true;
+            controller.abort();
+          }, timeoutMs)
+        : null;
+    const requestSignal = callerSignal
+      ? AbortSignal.any([callerSignal, controller.signal])
+      : controller.signal;
+
+    try {
+      let accessToken = authenticated ? await getAccessToken() : null;
+      const makeRequest = (token: string | null) => {
+        const requestHeaders = new Headers(headers);
+        if (!requestHeaders.has("Accept")) {
+          requestHeaders.set("Accept", "application/octet-stream");
+        }
+        if (token !== null) {
+          requestHeaders.set("Authorization", `Bearer ${token}`);
+        }
+        return this.fetchImpl(url, {
+          ...requestInit,
+          method: "GET",
+          headers: requestHeaders,
+          signal: requestSignal,
+          credentials: requestInit.credentials ?? this.defaultCredentials,
+          cache: requestInit.cache ?? "no-store",
+        });
+      };
+
+      let response = await makeRequest(accessToken);
+      if (authenticated && response.status === 401) {
+        accessToken = await getAccessToken(true);
+        response = await makeRequest(accessToken);
+        if (response.status === 401) clearAuthAccessToken();
+      }
+
+      if (!response.ok) {
+        const requestId = response.headers.get("X-Request-Id");
+        let payload: unknown = null;
+        const text = await response.text();
+        if (text !== "") {
+          try {
+            payload = JSON.parse(text) as unknown;
+          } catch {
+            payload = null;
+          }
+        }
+        const parsed = parseErrorEnvelope(payload);
+        throw new ApiError({
+          status: response.status,
+          code: (parsed?.code ??
+            mapStatusToCode(response.status)) as ApiErrorCode,
+          message: parsed?.message ?? defaultMessageForStatus(response.status),
+          details: parsed?.details,
+          requestId: parsed?.requestId ?? requestId,
+        });
+      }
+
+      if (response.status === 204) {
+        throw new ApiError({
+          status: response.status,
+          code: "INVALID_RESPONSE",
+          message: "The API returned an empty download.",
+        });
+      }
+      return { blob: await response.blob(), headers: response.headers };
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (error instanceof AuthClientError) {
+        throw apiErrorFromAuthError(error);
+      }
+      if (isAbortError(error)) {
+        if (callerSignal?.aborted === true) {
+          throw new ApiError({
+            status: null,
+            code: "REQUEST_ABORTED",
+            message: "The API request was cancelled.",
+            cause: error,
+          });
+        }
+        if (didTimeout) {
+          throw new ApiError({
+            status: null,
+            code: "REQUEST_TIMEOUT",
+            message: "The API request timed out. Please try again.",
+            cause: error,
+          });
+        }
+        throw new ApiError({
+          status: null,
+          code: "REQUEST_ABORTED",
+          message: "The API request was cancelled.",
+          cause: error,
+        });
+      }
+      throw new ApiError({
+        status: null,
+        code: "NETWORK_ERROR",
+        message:
+          "Unable to reach the PixelMart API. Check your connection and try again.",
+        cause: error,
+      });
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    }
+  }
+
   post<T>(
     path: string,
     options: Omit<ApiRequestOptions, "method"> = {},

@@ -30,3 +30,4 @@ export {
   updateSellerProduct,
 } from "./seller";
 export { getOrder, getOrders, getOrderStatus, type OrderListQuery } from "./orders";
+export { downloadProduct, parseDownloadFilename } from "./downloads";

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --import ./src/test/register-ts-alias.mjs --test src/lib/auth/redirect.test.mjs src/lib/checkout/redirect.test.mjs src/lib/checkout/payment-status.test.mjs src/features/catalog/catalog-helpers.test.mjs src/features/orders/order-presentation.test.mjs"
+    "test": "node --experimental-strip-types --import ./src/test/register-ts-alias.mjs --test src/lib/auth/redirect.test.mjs src/lib/checkout/redirect.test.mjs src/lib/checkout/payment-status.test.mjs src/features/catalog/catalog-helpers.test.mjs src/features/orders/order-presentation.test.mjs src/lib/api/downloads.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

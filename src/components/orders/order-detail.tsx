@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, PackageCheck, ReceiptText } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorPanel } from "@/components/feedback/error-panel";
+import { ProductDownloadButton } from "@/components/orders/product-download-button";
 import { Button } from "@/components/ui/button";
 import {
   describeApiError,
@@ -72,7 +73,7 @@ function OrderContents({ order }: { order: OrderView }) {
           <ul className="mt-4 border-t border-default">
             {order.items.map((item, index) => (
               <li
-                key={`${item.productSlug}-${index}`}
+                key={`${item.productId}-${index}`}
                 className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 border-b border-default py-5 sm:gap-8"
               >
                 <div className="min-w-0">
@@ -85,6 +86,13 @@ function OrderContents({ order }: { order: OrderView }) {
                   <p className="mt-1 text-meta text-secondary">
                     {formatMoney(item.unitPriceMinor, item.currency)} each
                   </p>
+                  <div className="mt-3">
+                    <ProductDownloadButton
+                      productId={item.productId}
+                      title={item.title}
+                      available={item.downloadAvailable}
+                    />
+                  </div>
                 </div>
                 <p className="whitespace-nowrap pt-0.5 text-right text-label font-medium tabular-nums text-foreground">
                   {formatMoney(item.lineTotalMinor, item.currency)}

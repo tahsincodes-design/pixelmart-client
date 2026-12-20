@@ -13,12 +13,14 @@ export interface OrderStatus {
 }
 
 export interface OrderItemSnapshot {
+  productId: string;
   productSlug: string;
   title: string;
   quantity: number;
   unitPriceMinor: number;
   lineTotalMinor: number;
   currency: string;
+  downloadAvailable: boolean;
 }
 
 export interface OrderView extends Omit<OrderStatus, "amountMinor"> {

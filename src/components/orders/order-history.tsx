@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ReceiptText } from "lucide-react";
 import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorPanel } from "@/components/feedback/error-panel";
+import { ProductDownloadButton } from "@/components/orders/product-download-button";
 import { Button } from "@/components/ui/button";
 import {
   describeApiError,
@@ -95,6 +96,23 @@ function OrderEntry({ order }: { order: OrderView }) {
             </span>
           )}
         </p>
+        <ul className="mt-3 grid gap-2">
+          {order.items.map((item, index) => (
+            <li
+              key={`${item.productId}-${index}`}
+              className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span className="min-w-0 break-words text-body-sm text-secondary">
+                {item.title}
+              </span>
+              <ProductDownloadButton
+                productId={item.productId}
+                title={item.title}
+                available={item.downloadAvailable}
+              />
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="flex items-center justify-between gap-5 sm:flex-col sm:items-end">
         <p className="font-heading text-price font-semibold tabular-nums text-foreground">
