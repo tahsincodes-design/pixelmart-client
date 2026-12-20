@@ -106,12 +106,16 @@ function detailIntro(action: AdminProductModerationAction): string {
   return "This archives the approved product and removes it from public listings.";
 }
 
-export function AdminProductsWorkspace() {
+export function AdminProductsWorkspace({
+  initialStatus = "pending_review",
+}: {
+  initialStatus?: "all" | SellerProductStatus;
+}) {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [pendingTotal, setPendingTotal] = useState<number | null>(null);
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<"all" | SellerProductStatus>("pending_review");
+  const [status, setStatus] = useState<"all" | SellerProductStatus>(initialStatus);
   const [searchInput, setSearchInput] = useState("");
   const [sellerIdInput, setSellerIdInput] = useState("");
   const [categoryIdInput, setCategoryIdInput] = useState("");
@@ -338,7 +342,7 @@ export function AdminProductsWorkspace() {
         </details>
       </form>
 
-      <section className="mt-7" aria-label="Product moderation records">
+      <section id="review-queue" className="mt-7" aria-label="Product moderation records">
         <div className="flex flex-col justify-between gap-2 border-b border-default pb-3 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-heading text-h3 font-semibold">Review queue</h2>

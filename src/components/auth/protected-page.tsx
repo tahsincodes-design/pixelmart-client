@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { Button } from "@/components/ui/button";
 import { signOut, type UserRole } from "@/lib/auth/client";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ type ProtectedPageProps = {
   title: string;
   role: UserRole;
   authorized: boolean;
+  hasDashboardSidebar?: boolean;
   children?: ReactNode;
 };
 
@@ -47,6 +49,7 @@ export function ProtectedPage({
   title,
   role,
   authorized,
+  hasDashboardSidebar = false,
   children,
 }: ProtectedPageProps) {
   return (
@@ -73,20 +76,43 @@ export function ProtectedPage({
           </div>
         </main>
       ) : (
-        children ?? (
-          <main id="main-content" className="container-page py-16 sm:py-24">
-            <div className="max-w-measure">
-              <p className="text-body-sm text-secondary">
-                Signed in as {role}
-              </p>
-              <h1 className="mt-3 font-heading text-display-l font-bold tracking-[-0.035em]">
-                {title}
-              </h1>
-              <p className="mt-5 text-body text-secondary">
-                Your account is ready to use.
-              </p>
+        hasDashboardSidebar ? (
+          <div className="flex min-h-[calc(100svh-var(--pm-header-height))]">
+            <DashboardSidebar role={role} />
+            <div className="min-w-0 flex-1">
+              {children ?? (
+                <main id="main-content" className="container-page py-16 sm:py-24">
+                  <div className="max-w-measure">
+                    <p className="text-body-sm text-secondary">
+                      Signed in as {role}
+                    </p>
+                    <h1 className="mt-3 font-heading text-display-l font-bold tracking-[-0.035em]">
+                      {title}
+                    </h1>
+                    <p className="mt-5 text-body text-secondary">
+                      Your account is ready to use.
+                    </p>
+                  </div>
+                </main>
+              )}
             </div>
-          </main>
+          </div>
+        ) : (
+          children ?? (
+            <main id="main-content" className="container-page py-16 sm:py-24">
+              <div className="max-w-measure">
+                <p className="text-body-sm text-secondary">
+                  Signed in as {role}
+                </p>
+                <h1 className="mt-3 font-heading text-display-l font-bold tracking-[-0.035em]">
+                  {title}
+                </h1>
+                <p className="mt-5 text-body text-secondary">
+                  Your account is ready to use.
+                </p>
+              </div>
+            </main>
+          )
         )
       )}
     </div>

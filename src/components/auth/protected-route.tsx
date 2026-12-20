@@ -8,6 +8,7 @@ type ProtectedRouteProps = {
   pathname: string;
   title: string;
   allowedRoles: readonly UserRole[];
+  hasDashboardSidebar?: boolean;
   children?: ReactNode;
 };
 
@@ -21,6 +22,7 @@ export async function ProtectedRoute({
   pathname,
   title,
   allowedRoles,
+  hasDashboardSidebar = false,
   children,
 }: ProtectedRouteProps) {
   const access = await getProtectedRouteAccess(allowedRoles);
@@ -40,6 +42,7 @@ export async function ProtectedRoute({
       title={title}
       role={access.role}
       authorized={access.authorized}
+      hasDashboardSidebar={hasDashboardSidebar}
     >
       {children}
     </ProtectedPage>

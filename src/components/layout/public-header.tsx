@@ -103,10 +103,10 @@ export function PublicHeader() {
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "relative inline-flex h-16 items-center rounded-sm text-label transition-colors duration-(--pm-motion-fast) ease-standard hover:text-foreground",
+                    "relative inline-flex h-16 items-center rounded-sm text-label transition-colors duration-(--pm-motion-fast) ease-standard after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-[width] after:duration-(--pm-motion-base) after:ease-standard hover:text-foreground",
                     active
-                      ? "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-action-primary"
-                      : "text-secondary",
+                      ? "text-foreground after:w-full after:bg-action-primary"
+                      : "text-secondary after:w-0 after:bg-transparent",
                     focusRing,
                   )}
                 >
@@ -150,7 +150,7 @@ export function PublicHeader() {
               )}
             </Link>
           )}
-          <ThemeToggle />
+          <ThemeToggle className="hidden lg:inline-flex" />
 
           <div className="hidden items-center gap-2 lg:flex">
             {sessionPending ? (
@@ -173,7 +173,7 @@ export function PublicHeader() {
                     className="size-4 text-secondary transition-transform group-open:rotate-180"
                   />
                 </summary>
-                <div className="absolute right-0 top-full z-dropdown mt-2 w-64 border border-default bg-surface p-2 shadow-md">
+                <div className="pm-dropdown-panel absolute right-0 top-full z-dropdown mt-2 w-64 border border-default bg-surface p-2 shadow-md">
                   <p className="truncate px-3 py-2 text-meta text-secondary">
                     {user.email}
                   </p>
@@ -249,7 +249,7 @@ export function PublicHeader() {
         <nav
           id="public-mobile-nav"
           aria-label="Mobile"
-          className="border-t border-default bg-surface lg:hidden"
+          className="pm-mobile-navigation border-t border-default bg-surface lg:hidden"
         >
           <div className="container-page flex flex-col py-3">
             {navLinks.map((link) => {
@@ -338,6 +338,13 @@ export function PublicHeader() {
                   </Button>
                 </>
               )}
+
+              <div className="mt-2 flex items-center justify-between border-t border-subtle pt-2">
+                <span className="pl-3 text-body-sm text-secondary">
+                  Appearance
+                </span>
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </nav>

@@ -1,28 +1,31 @@
 /*
  * PixelMart design tokens
  * Single source of truth for brand primitives and semantic roles.
- * Dark is the default theme; light is the cool gallery-white inversion.
+ * The OS preference is the first-visit default; both themes share one identity.
  * Components consume semantic tokens (--pm-bg-*, --pm-text-*, etc.) only.
  */
 
 :root {
   /* Brand anchors */
-  --pm-charcoal: #2a2a2a;
-  --pm-silver: #c0c0c0;
-  --pm-signal: #e10600;
+  --pm-powder-blue: #8db9fd;
+  --pm-soft-lavender-white: #e9e8f8;
+  --pm-sunset-peach: #f5b69e;
+  --pm-charcoal: #17243c;
+  --pm-silver: #d7dced;
+  --pm-signal: var(--pm-sunset-peach);
 
   /* Supporting neutrals */
-  --pm-carbon-950: #121212;
-  --pm-carbon-900: #1a1a1a;
-  --pm-carbon-850: #242424;
-  --pm-carbon-700: #3d3d3d;
-  --pm-carbon-500: #5c5c5c;
-  --pm-carbon-400: #767676;
-  --pm-carbon-350: #8a8a8a;
-  --pm-carbon-300: #a3a3a3;
-  --pm-silver-150: #d4d4d4;
-  --pm-silver-100: #e8e8e8;
-  --pm-paper-50: #f5f5f5;
+  --pm-carbon-950: #151b2e;
+  --pm-carbon-900: #202840;
+  --pm-carbon-850: #29334e;
+  --pm-carbon-700: #414d69;
+  --pm-carbon-500: #5c6680;
+  --pm-carbon-400: #66708a;
+  --pm-carbon-350: #8d98b4;
+  --pm-carbon-300: #a9b2c8;
+  --pm-silver-150: #d7dced;
+  --pm-silver-100: #e3e5f3;
+  --pm-paper-50: #e9e8f8;
   --pm-white: #ffffff;
 
   /* Typography scale: mobile -> desktop */
@@ -51,10 +54,10 @@
   --pm-measure-deck: 56ch;
 
   /* Shape */
-  --pm-radius-xs: 2px;
-  --pm-radius-sm: 4px;
-  --pm-radius-md: 6px;
-  --pm-radius-lg: 8px;
+  --pm-radius-xs: 4px;
+  --pm-radius-sm: 8px;
+  --pm-radius-md: 12px;
+  --pm-radius-lg: 18px;
   --pm-radius-full: 9999px;
 
   /* Layout: mobile first, widened at sm/md and lg */
@@ -121,47 +124,48 @@
   }
 }
 
-/* Dark theme: default */
+/* Dark theme */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
   /* Brand usage */
-  --pm-logo-neutral: var(--pm-silver);
+  --pm-logo-neutral: var(--pm-text-primary);
 
   /* Surfaces */
-  --pm-bg-canvas: #121212;
-  --pm-bg-surface: #1a1a1a;
-  --pm-bg-subtle: #202020;
-  --pm-bg-raised: #242424;
-  --pm-bg-inset: #2a2a2a;
+  --pm-bg-canvas: #151b2e;
+  --pm-bg-surface: #202840;
+  --pm-bg-subtle: #1b2439;
+  --pm-bg-raised: #29334e;
+  --pm-bg-inset: #303a55;
+  --pm-bg-lavender: #35354c;
 
   /* Text */
-  --pm-text-primary: #f5f5f5;
-  --pm-text-secondary: #c0c0c0;
-  --pm-text-muted: #a3a3a3;
-  --pm-text-disabled: #8a8a8a;
-  --pm-text-link: #f5f5f5;
-  --pm-text-link-hover: #ffffff;
+  --pm-text-primary: #f3f4fc;
+  --pm-text-secondary: #cbd2e3;
+  --pm-text-muted: #a9b2c8;
+  --pm-text-disabled: #8d98b4;
+  --pm-text-link: #a9caff;
+  --pm-text-link-hover: #d4e3ff;
 
   /* Borders */
-  --pm-border-subtle: #2e2e2e;
-  --pm-border-default: #3d3d3d;
-  --pm-border-strong: #8a8a8a;
+  --pm-border-subtle: #2a3550;
+  --pm-border-default: #414d69;
+  --pm-border-strong: #74819c;
 
   /* Actions */
-  --pm-action-primary: #e10600;
-  --pm-action-primary-hover: #c40500;
-  --pm-action-primary-active: #a30400;
-  --pm-action-foreground: #ffffff;
-  --pm-action-danger: #c40500;
-  --pm-action-danger-hover: #a30400;
+  --pm-action-primary: var(--pm-sunset-peach);
+  --pm-action-primary-hover: #f8c5b2;
+  --pm-action-primary-active: #eaa58a;
+  --pm-action-foreground: #17243c;
+  --pm-action-danger: #d75c58;
+  --pm-action-danger-hover: #bd4744;
 
   /* Focus, overlay, selection */
-  --pm-focus-ring: #f5f5f5;
-  --pm-overlay: #000000b8;
-  --pm-selection-bg: #e10600;
-  --pm-selection-fg: #ffffff;
+  --pm-focus-ring: #bed5ff;
+  --pm-overlay: #101629c9;
+  --pm-selection-bg: var(--pm-powder-blue);
+  --pm-selection-fg: #17243c;
 
   /* Status: fg / bg / border */
   --pm-success-fg: #5ed68f;
@@ -178,17 +182,17 @@
   --pm-info-border: #2a5480;
 
   /* Chart palette (fixed series order) */
-  --pm-chart-1: #c0c0c0;
-  --pm-chart-2: #e10600;
-  --pm-chart-3: #7ab8ff;
+  --pm-chart-1: #d7dced;
+  --pm-chart-2: #f5b69e;
+  --pm-chart-3: #8db9fd;
   --pm-chart-4: #5ed68f;
   --pm-chart-5: #ffc857;
-  --pm-chart-6: #c59bff;
-  --pm-chart-grid: #2e2e2e;
+  --pm-chart-6: #c6b8ee;
+  --pm-chart-grid: #2a3550;
 
-  /* Elevation: overlays only */
-  --pm-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.32);
-  --pm-shadow-md: 0 16px 40px rgb(0 0 0 / 0.48);
+  /* Soft depth for overlays and interactive product plates */
+  --pm-shadow-sm: 0 2px 8px rgb(5 10 24 / 0.18);
+  --pm-shadow-md: 0 20px 56px rgb(5 10 24 / 0.38);
 }
 
 /* Light theme */
@@ -199,38 +203,39 @@
   --pm-logo-neutral: var(--pm-charcoal);
 
   /* Surfaces */
-  --pm-bg-canvas: #f5f5f5;
-  --pm-bg-surface: #ffffff;
-  --pm-bg-subtle: #ededed;
-  --pm-bg-raised: #ffffff;
-  --pm-bg-inset: #e8e8e8;
+  --pm-bg-canvas: var(--pm-powder-blue);
+  --pm-bg-surface: var(--pm-soft-lavender-white);
+  --pm-bg-subtle: #f1f0fa;
+  --pm-bg-raised: #f6f5fc;
+  --pm-bg-inset: #dce5f7;
+  --pm-bg-lavender: var(--pm-soft-lavender-white);
 
   /* Text */
-  --pm-text-primary: #2a2a2a;
-  --pm-text-secondary: #525252;
-  --pm-text-muted: #616161;
-  --pm-text-disabled: #8a8a8a;
-  --pm-text-link: #b30500;
-  --pm-text-link-hover: #8f0400;
+  --pm-text-primary: #17243c;
+  --pm-text-secondary: #414c66;
+  --pm-text-muted: #5c6680;
+  --pm-text-disabled: #747d94;
+  --pm-text-link: #315f9e;
+  --pm-text-link-hover: #234779;
 
   /* Borders */
-  --pm-border-subtle: #dddddd;
-  --pm-border-default: #c4c4c4;
-  --pm-border-strong: #767676;
+  --pm-border-subtle: #dbdcec;
+  --pm-border-default: #c7cadb;
+  --pm-border-strong: #66708a;
 
   /* Actions */
-  --pm-action-primary: #e10600;
-  --pm-action-primary-hover: #c40500;
-  --pm-action-primary-active: #a30400;
-  --pm-action-foreground: #ffffff;
+  --pm-action-primary: var(--pm-sunset-peach);
+  --pm-action-primary-hover: #f8c5b2;
+  --pm-action-primary-active: #eaa58a;
+  --pm-action-foreground: #17243c;
   --pm-action-danger: #b42318;
   --pm-action-danger-hover: #961a12;
 
   /* Focus, overlay, selection */
-  --pm-focus-ring: #2a2a2a;
-  --pm-overlay: #2a2a2a99;
-  --pm-selection-bg: #e10600;
-  --pm-selection-fg: #ffffff;
+  --pm-focus-ring: #315f9e;
+  --pm-overlay: #17243ca3;
+  --pm-selection-bg: var(--pm-powder-blue);
+  --pm-selection-fg: #17243c;
 
   /* Status: fg / bg / border */
   --pm-success-fg: #0b6b3a;
@@ -247,15 +252,15 @@
   --pm-info-border: #b3d3f5;
 
   /* Chart palette (fixed series order) */
-  --pm-chart-1: #2a2a2a;
-  --pm-chart-2: #e10600;
-  --pm-chart-3: #1d6fd0;
+  --pm-chart-1: #17243c;
+  --pm-chart-2: #c9775e;
+  --pm-chart-3: #315f9e;
   --pm-chart-4: #0f7a43;
   --pm-chart-5: #b36b00;
-  --pm-chart-6: #7a45c2;
-  --pm-chart-grid: #e0e0e0;
+  --pm-chart-6: #7058a6;
+  --pm-chart-grid: #dbdcec;
 
-  /* Elevation: overlays only */
-  --pm-shadow-sm: 0 1px 2px rgb(42 42 42 / 0.08);
-  --pm-shadow-md: 0 16px 40px rgb(42 42 42 / 0.16);
+  /* Soft depth for overlays and interactive product plates */
+  --pm-shadow-sm: 0 2px 8px rgb(23 36 60 / 0.08);
+  --pm-shadow-md: 0 20px 56px rgb(23 36 60 / 0.16);
 }

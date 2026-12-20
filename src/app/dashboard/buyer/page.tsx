@@ -7,6 +7,7 @@ export default function BuyerDashboardPage() {
       pathname="/dashboard/buyer"
       title="Buyer dashboard"
       allowedRoles={["buyer", "seller"]}
+      hasDashboardSidebar
     >
       <BuyerDashboard />
     </ProtectedRoute>

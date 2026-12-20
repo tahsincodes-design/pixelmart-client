@@ -867,7 +867,7 @@ export function SellerProductsWorkspace() {
             Keep your listings current, and see what stage each one has reached.
           </p>
         </div>
-        <Button type="button" onClick={openCreate} className="h-11 shrink-0 px-4">
+        <Button id="add-product" type="button" onClick={openCreate} className="h-11 shrink-0 px-4">
           <Plus aria-hidden="true" />
           Create product
         </Button>
@@ -892,7 +892,7 @@ export function SellerProductsWorkspace() {
               </Button>
             </div>
           </form>
-          <div className="w-full sm:w-52">
+          <div id="seller-status" className="w-full sm:w-52">
             <label htmlFor="seller-product-status" className="mb-2 block text-label font-medium">
               Status
             </label>
@@ -925,7 +925,7 @@ export function SellerProductsWorkspace() {
         </div>
       )}
 
-      <div className="mt-6 border-y border-default">
+      <div id="seller-products" className="mt-6 border-y border-default">
         {loading ? (
           <div className="space-y-3 py-4" aria-busy="true" aria-label="Loading products">
             {Array.from({ length: 4 }, (_, index) => (
@@ -973,7 +973,7 @@ export function SellerProductsWorkspace() {
             )}
           </div>
         ) : (
-          <ul aria-label="Your products">
+          <ul id="deliverables" aria-label="Your products and private deliverables">
             {products.map((product) => {
               const cover = [...product.previewMedia].sort(
                 (left, right) => left.sortOrder - right.sortOrder,
@@ -1027,6 +1027,11 @@ export function SellerProductsWorkspace() {
                       )}
                       <p className="mt-1 text-meta text-secondary">
                         Updated {formatDate(product.updatedAt)}
+                      </p>
+                      <p className="mt-1 text-meta text-secondary">
+                        {product.deliverable === null
+                          ? "No private deliverable attached."
+                          : "Private deliverable attached."}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2 sm:justify-end">

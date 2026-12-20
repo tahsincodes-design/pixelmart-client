@@ -34,12 +34,18 @@ function readStoredTheme(): Theme | null {
   }
 }
 
+function getSystemTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
 function getSnapshot(): Theme {
   const stored = readStoredTheme();
   if (stored) return stored;
 
   const attribute = document.documentElement.getAttribute("data-theme");
-  return isTheme(attribute) ? attribute : DEFAULT_THEME;
+  return isTheme(attribute) ? attribute : getSystemTheme();
 }
 
 function getServerSnapshot(): Theme {
@@ -48,6 +54,12 @@ function getServerSnapshot(): Theme {
 
 function applyTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
+  const themeColor = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
+  if (themeColor !== null) {
+    themeColor.content = theme === "dark" ? "#151B2E" : "#8DB9FD";
+  }
 }
 
 function subscribe(onStoreChange: () => void): () => void {
@@ -57,21 +69,45 @@ function subscribe(onStoreChange: () => void): () => void {
 
     const nextTheme: Theme = isTheme(event.newValue)
       ? event.newValue
-      : DEFAULT_THEME;
+      : getSystemTheme();
     applyTheme(nextTheme);
+    onStoreChange();
+  };
+  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const handleSystemChange = () => {
+    if (readStoredTheme() !== null) return;
+    applyTheme(getSystemTheme());
     onStoreChange();
   };
 
   window.addEventListener(THEME_CHANGE_EVENT, handleLocalChange);
   window.addEventListener("storage", handleStorage);
+  mediaQuery.addEventListener("change", handleSystemChange);
 
   return () => {
     window.removeEventListener(THEME_CHANGE_EVENT, handleLocalChange);
     window.removeEventListener("storage", handleStorage);
+    mediaQuery.removeEventListener("change", handleSystemChange);
   };
 }
 
+let transitionTimeout: number | undefined;
+
 function commitTheme(theme: Theme) {
+  const root = document.documentElement;
+  if (
+    root.getAttribute("data-theme") !== theme &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    root.setAttribute("data-theme-transition", "");
+    if (transitionTimeout !== undefined) {
+      window.clearTimeout(transitionTimeout);
+    }
+    transitionTimeout = window.setTimeout(() => {
+      root.removeAttribute("data-theme-transition");
+      transitionTimeout = undefined;
+    }, 260);
+  }
   applyTheme(theme);
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);

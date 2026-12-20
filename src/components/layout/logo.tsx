@@ -13,8 +13,8 @@ type LogoMarkProps = Omit<SVGProps<SVGSVGElement>, "children"> & {
 
 /**
  * Pixel Grid mark: four 10×10 squares in a 32×32 viewBox.
- * Three upright neutrals (Moonlit Silver on dark, Charcoal on light) and one
- * Signal Red square rotated 45° around its center at (21.5, 21.5).
+ * Three upright neutrals and one Sunset Peach square rotated 45° around its
+ * center at (21.5, 21.5).
  */
 export function LogoMark({
   variant = "color",
@@ -24,7 +24,7 @@ export function LogoMark({
 }: LogoMarkProps) {
   const isMonochrome = variant === "monochrome";
   const neutralFill = isMonochrome ? "currentColor" : "var(--pm-logo-neutral)";
-  const accentFill = isMonochrome ? "currentColor" : "var(--pm-signal)";
+  const accentFill = isMonochrome ? "currentColor" : "var(--pm-sunset-peach)";
   const isDecorative = label === undefined;
 
   return (

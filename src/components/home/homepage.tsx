@@ -13,9 +13,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { ProductCardSkeleton } from "@/components/catalog/product-card-skeleton";
 import { ProductGrid } from "@/components/catalog/product-grid";
+import { ProductShelf } from "@/components/home/product-shelf";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorPanel } from "@/components/feedback/error-panel";
-import { LogoMark } from "@/components/layout/logo";
 import { useAuthSession } from "@/components/providers/auth-provider";
 import { describeApiError } from "@/features/catalog/error-message";
 import { getCategoryCatalogHref } from "@/features/catalog/url-state";
@@ -151,21 +151,20 @@ export function Homepage() {
       ? categoriesResult.result
       : { status: "loading" };
   const user = hydrated ? session?.user ?? null : null;
-
   return (
     <main id="main-content">
-      <section className="relative isolate overflow-hidden border-b border-default bg-surface">
-        <div className="container-page grid min-h-[32rem] items-center gap-8 py-hero-pt pb-hero-pb lg:min-h-[38rem] lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)] lg:gap-16">
+      <section className="pm-home-hero relative isolate overflow-hidden border-b border-default bg-canvas">
+        <div className="container-page grid min-h-[32rem] items-center gap-8 py-hero-pt pb-hero-pb lg:min-h-[38rem] lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:gap-16">
           <div className="relative z-10 max-w-3xl">
-            <p className="mb-5 text-label text-secondary">
-              Digital goods from independent creators
+            <p className="pm-hero-kicker mb-5 text-label text-secondary">
+              Digital work, made by independent creators
             </p>
             <h1 className="max-w-[13ch] font-heading text-display-xl font-bold tracking-[-0.045em]">
-              Find your next good idea.
+              Good ideas start with the right tools.
             </h1>
             <p className="mt-6 max-w-measure-deck text-lead text-secondary">
-              Browse useful digital work made by independent creators. Buy
-              securely and keep purchased downloads in your account.
+              Find digital work worth keeping. Check the details, buy securely,
+              and return to your downloads whenever you need them.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild className={buttonPrimary}>
@@ -180,22 +179,10 @@ export function Homepage() {
             </div>
           </div>
 
-          <div
-            aria-hidden="true"
-            className="relative mx-auto flex aspect-square w-full max-w-[25rem] items-center justify-center lg:max-w-[31rem]"
-          >
-            <div className="absolute inset-[8%] border border-default bg-canvas" />
-            <div className="absolute inset-[18%] grid grid-cols-2 grid-rows-2 gap-2 sm:gap-3">
-              <span className="bg-raised" />
-              <span className="bg-raised" />
-              <span className="bg-raised" />
-              <span className="relative bg-action-primary">
-                <span className="absolute inset-0 rotate-45 scale-75 bg-action-primary" />
-              </span>
-            </div>
-            <LogoMark className="absolute right-[5%] top-[7%] size-12 opacity-70" />
-            <span className="absolute bottom-[8%] left-[8%] h-1 w-20 bg-action-primary" />
-          </div>
+          <ProductShelf
+            status={products.status}
+            products={products.status === "success" ? products.products : []}
+          />
         </div>
       </section>
 

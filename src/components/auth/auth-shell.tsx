@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Logo, LogoMark } from "@/components/layout/logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { motionTransitions } from "@/styles/motion";
 
 type AuthShellProps = {
@@ -15,6 +16,7 @@ export function AuthShell({ children }: AuthShellProps) {
     <main className="min-h-svh bg-canvas">
       <div className="grid min-h-svh lg:grid-cols-[5fr_7fr]">
         <aside className="relative hidden min-h-svh overflow-hidden border-r border-default bg-surface lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-10 xl:px-16">
+          <ThemeToggle className="absolute right-8 top-8 z-10 xl:right-12" />
           <Link
             href="/"
             aria-label="PixelMart home"
@@ -57,12 +59,15 @@ export function AuthShell({ children }: AuthShellProps) {
             >
               <Logo />
             </Link>
-            <Link
-              href="/"
-              className="rounded-sm px-2 py-2 text-body-sm text-secondary underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-              Back to store
-            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle className="lg:hidden" />
+              <Link
+                href="/"
+                className="rounded-sm px-2 py-2 text-body-sm text-secondary underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                Back to store
+              </Link>
+            </div>
           </header>
 
           <div className="flex flex-1 items-center px-gutter pb-12 pt-6 sm:px-6 lg:px-[clamp(48px,8vw,128px)] lg:py-12">

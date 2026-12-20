@@ -7,6 +7,7 @@ export default function SellerDashboardPage() {
       pathname="/dashboard/seller"
       title="Seller dashboard"
       allowedRoles={["seller"]}
+      hasDashboardSidebar
     >
       <SellerProductsWorkspace />
     </ProtectedRoute>
