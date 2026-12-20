@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { ProtectedPage, ProtectedRouteStatus } from "@/components/auth/protected-page";
 import { getProtectedRouteAccess } from "@/lib/auth/server";
 import type { UserRole } from "@/lib/auth/client";
@@ -7,6 +8,7 @@ type ProtectedRouteProps = {
   pathname: string;
   title: string;
   allowedRoles: readonly UserRole[];
+  children?: ReactNode;
 };
 
 function getLoginPath(pathname: string, expired: boolean): string {
@@ -19,6 +21,7 @@ export async function ProtectedRoute({
   pathname,
   title,
   allowedRoles,
+  children,
 }: ProtectedRouteProps) {
   const access = await getProtectedRouteAccess(allowedRoles);
 
@@ -37,7 +40,9 @@ export async function ProtectedRoute({
       title={title}
       role={access.role}
       authorized={access.authorized}
-    />
+    >
+      {children}
+    </ProtectedPage>
   );
 }
 

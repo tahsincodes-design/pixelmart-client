@@ -20,3 +20,12 @@ export {
   getPublicProduct,
   getPublicProducts,
 } from "./catalog";
+export {
+  archiveSellerProduct,
+  createSellerProduct,
+  getSellerProduct,
+  getSellerProducts,
+  submitSellerProduct,
+  unpublishSellerProduct,
+  updateSellerProduct,
+} from "./seller";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
@@ -18,6 +18,7 @@ type ProtectedPageProps = {
   title: string;
   role: UserRole;
   authorized: boolean;
+  children?: ReactNode;
 };
 
 function useSignOut() {
@@ -47,6 +48,7 @@ export function ProtectedPage({
   title,
   role,
   authorized,
+  children,
 }: ProtectedPageProps) {
   const { isSigningOut, handleSignOut } = useSignOut();
 
@@ -81,7 +83,11 @@ export function ProtectedPage({
         </div>
       </header>
 
-      <section className="container-page py-16 sm:py-24">
+      <section
+        className={
+          children === undefined ? "container-page py-16 sm:py-24" : undefined
+        }
+      >
         {!authorized ? (
           <div
             role="alert"
@@ -102,18 +108,20 @@ export function ProtectedPage({
             </Link>
           </div>
         ) : (
-          <div className="max-w-measure">
-            <p className="text-body-sm text-secondary">
-              Signed in as {role}
-            </p>
-            <h1 className="mt-3 font-heading text-display-l font-bold tracking-[-0.035em]">
-              {title}
-            </h1>
-            <p className="mt-5 text-body text-secondary">
-              This area is ready for its next step. Dashboard features are not
-              available yet.
-            </p>
-          </div>
+          children ?? (
+            <div className="max-w-measure">
+              <p className="text-body-sm text-secondary">
+                Signed in as {role}
+              </p>
+              <h1 className="mt-3 font-heading text-display-l font-bold tracking-[-0.035em]">
+                {title}
+              </h1>
+              <p className="mt-5 text-body text-secondary">
+                This area is ready for its next step. Dashboard features are not
+                available yet.
+              </p>
+            </div>
+          )
         )}
       </section>
     </main>

@@ -1,4 +1,5 @@
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { SellerProductsWorkspace } from "@/features/seller/seller-products-workspace";
 
 export default function SellerDashboardPage() {
   return (
@@ -6,6 +7,8 @@ export default function SellerDashboardPage() {
       pathname="/dashboard/seller"
       title="Seller dashboard"
       allowedRoles={["seller"]}
-    />
+    >
+      <SellerProductsWorkspace />
+    </ProtectedRoute>
   );
 }
