@@ -408,6 +408,28 @@
   }
 }
 
+/* Skeleton pulse: opacity 1 -> 0.55 -> 1 over 1.2s (static under reduced motion). */
+@keyframes pm-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.pm-skeleton {
+  animation: pm-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+/* Product-card preview zoom: hover-capable and motion-allowed browsers only. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .pm-card-media {
+    transform: scale(1.02);
+  }
+}
+
 /* Sonner toast integration: sit at the toast layer, inherit Inter, use motion tokens */
 .toaster[data-sonner-toaster] {
   z-index: var(--pm-z-toast);
@@ -440,6 +462,7 @@
   .animate-ping,
   .animate-bounce,
   .animate-pulse,
+  .pm-skeleton,
   [data-sonner-toast] {
     animation: none !important;
   }

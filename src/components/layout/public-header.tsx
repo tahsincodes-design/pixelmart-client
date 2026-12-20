@@ -1,0 +1,268 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { LoaderCircle, Menu, X } from "lucide-react";
+import { toast } from "sonner";
+import { Logo } from "@/components/layout/logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { useAuthSession } from "@/components/providers/auth-provider";
+import { Button } from "@/components/ui/button";
+import { ROLE_DASHBOARD } from "@/features/auth/role-links";
+import { signOut } from "@/lib/auth/client";
+import { useHydrated } from "@/lib/use-hydrated";
+import { cn } from "@/lib/utils";
+
+const NAV_LINKS = [{ href: "/products", label: "Products" }] as const;
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+
+export function PublicHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { session, isLoading } = useAuthSession();
+  const hydrated = useHydrated();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut();
+      setMobileOpen(false);
+      toast.success("You’re signed out.");
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "We couldn’t sign you out. Try again.",
+      );
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const user = hydrated ? (session?.user ?? null) : null;
+  const sessionPending = !hydrated || isLoading;
+  const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
+
+  return (
+    <header className="sticky top-0 z-header border-b border-default bg-canvas">
+      <div className="container-page flex h-14 items-center justify-between gap-4 lg:h-16">
+        <div className="flex min-w-0 items-center gap-6 xl:gap-8">
+          <Link
+            href="/"
+            aria-label="PixelMart home"
+            onClick={() => setMobileOpen(false)}
+            className={cn(
+              "inline-flex min-h-11 shrink-0 items-center rounded-sm",
+              focusRing,
+            )}
+          >
+            <Logo />
+          </Link>
+
+          <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+            {NAV_LINKS.map((link) => {
+              const active =
+                pathname === link.href || pathname.startsWith(`${link.href}/`);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "relative inline-flex h-16 items-center rounded-sm text-label transition-colors duration-(--pm-motion-fast) ease-standard hover:text-foreground",
+                    active
+                      ? "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-action-primary"
+                      : "text-secondary",
+                    focusRing,
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle />
+
+          <div className="hidden items-center gap-2 lg:flex">
+            {sessionPending ? (
+              <span
+                aria-hidden="true"
+                className="pm-skeleton inline-block h-9 w-36 rounded-sm bg-raised"
+              />
+            ) : user !== null && dashboard !== null ? (
+              <>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-10 rounded-sm border-strong bg-raised px-3.5 text-button text-foreground hover:bg-inset"
+                >
+                  <Link href={dashboard.href}>{dashboard.label}</Link>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={signingOut}
+                  onClick={() => void handleSignOut()}
+                  className="h-10 rounded-sm px-3 text-button text-secondary hover:bg-raised hover:text-foreground"
+                >
+                  {signingOut ? (
+                    <>
+                      <LoaderCircle
+                        aria-hidden="true"
+                        className="size-4 animate-spin motion-reduce:animate-none"
+                      />
+                      Signing out…
+                    </>
+                  ) : (
+                    "Sign out"
+                  )}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  asChild
+                  variant="ghost"
+                  className="h-10 rounded-sm px-3 text-button text-secondary hover:bg-raised hover:text-foreground"
+                >
+                  <Link href="/login">Sign in</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-10 rounded-sm border-strong bg-raised px-3.5 text-button text-foreground hover:bg-inset"
+                >
+                  <Link href="/register">Create account</Link>
+                </Button>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-controls="public-mobile-nav"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            onClick={() => setMobileOpen((open) => !open)}
+            className={cn(
+              "inline-flex size-11 items-center justify-center rounded-sm text-secondary transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-raised hover:text-foreground lg:hidden",
+              focusRing,
+            )}
+          >
+            {mobileOpen ? (
+              <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            ) : (
+              <Menu aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <nav
+          id="public-mobile-nav"
+          aria-label="Mobile"
+          className="border-t border-default bg-surface lg:hidden"
+        >
+          <div className="container-page flex flex-col py-3">
+            {NAV_LINKS.map((link) => {
+              const active =
+                pathname === link.href || pathname.startsWith(`${link.href}/`);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex min-h-12 items-center rounded-sm border-l-2 px-3 text-label transition-colors duration-(--pm-motion-fast) hover:bg-raised",
+                    active
+                      ? "border-action-primary bg-raised text-foreground"
+                      : "border-transparent text-secondary",
+                    focusRing,
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+
+            <div className="mt-3 flex flex-col gap-2 border-t border-subtle pt-3">
+              {sessionPending ? (
+                <span
+                  aria-hidden="true"
+                  className="pm-skeleton block h-11 w-full rounded-sm bg-raised"
+                />
+              ) : user !== null && dashboard !== null ? (
+                <>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-12 w-full justify-start rounded-sm border-strong bg-raised px-3 text-button text-foreground hover:bg-inset"
+                  >
+                    <Link
+                      href={dashboard.href}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {dashboard.label}
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={signingOut}
+                    onClick={() => void handleSignOut()}
+                    className="h-12 w-full justify-start rounded-sm px-3 text-button text-secondary hover:bg-raised hover:text-foreground"
+                  >
+                    {signingOut ? "Signing out…" : "Sign out"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-12 w-full justify-start rounded-sm border-strong bg-raised px-3 text-button text-foreground hover:bg-inset"
+                  >
+                    <Link href="/login" onClick={() => setMobileOpen(false)}>
+                      Sign in
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    className="h-12 w-full justify-start rounded-sm px-3 text-button text-secondary hover:bg-raised hover:text-foreground"
+                  >
+                    <Link href="/register" onClick={() => setMobileOpen(false)}>
+                      Create account
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}

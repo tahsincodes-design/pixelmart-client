@@ -1,4 +1,10 @@
-export { api, ApiClient, type ApiClientOptions, type ApiRequestOptions } from "./client";
+export {
+  api,
+  ApiClient,
+  type ApiClientOptions,
+  type ApiRequestOptions,
+  type PaginationMeta,
+} from "./client";
 export {
   ApiError,
   isApiError,
@@ -7,3 +13,10 @@ export {
   type ApiErrorOptions,
 } from "./errors";
 export { getHealth, type HealthStatus } from "./health";
+export {
+  CATALOG_PAGE_SIZE,
+  CATEGORIES_PAGE_SIZE,
+  getPublicCategories,
+  getPublicProduct,
+  getPublicProducts,
+} from "./catalog";

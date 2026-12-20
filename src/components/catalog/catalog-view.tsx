@@ -1,0 +1,486 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Info, PackageSearch, SlidersHorizontal } from "lucide-react";
+import {
+  ActiveFilterChips,
+  type ActiveFilterChip,
+} from "@/components/catalog/active-filter-chips";
+import {
+  CatalogFiltersRail,
+  CatalogFiltersSheet,
+  type CategoriesState,
+} from "@/components/catalog/catalog-filters";
+import { CatalogPagination } from "@/components/catalog/catalog-pagination";
+import { ProductGrid } from "@/components/catalog/product-grid";
+import { SearchForm } from "@/components/catalog/search-form";
+import { SortSelect } from "@/components/catalog/sort-select";
+import { CatalogResultsSkeleton } from "@/components/feedback/catalog-skeletons";
+import { EmptyState } from "@/components/feedback/empty-state";
+import { ErrorPanel } from "@/components/feedback/error-panel";
+import { Button } from "@/components/ui/button";
+import {
+  describeApiError,
+  type ApiErrorInfo,
+} from "@/features/catalog/error-message";
+import {
+  buildCatalogHref,
+  buildCatalogListParams,
+  countRailFilters,
+  hasActiveCatalogFilters,
+  parseCatalogSearchParams,
+  type CatalogHrefState,
+} from "@/features/catalog/url-state";
+import {
+  ApiError,
+  getPublicCategories,
+  getPublicProducts,
+  type PaginationMeta,
+} from "@/lib/api";
+import type {
+  CatalogSort,
+  CategoryPublic,
+  PublicProductCard,
+} from "@/types/catalog";
+
+type ProductsResult =
+  | {
+      key: string;
+      status: "success";
+      products: PublicProductCard[];
+      meta: PaginationMeta;
+    }
+  | { key: string; status: "error"; error: ApiErrorInfo };
+
+type CategoriesResult =
+  | { key: string; status: "success"; data: CategoryPublic[] }
+  | { key: string; status: "error"; message: string };
+
+const primaryActionClass =
+  "h-12 rounded-sm bg-action-primary px-5 text-button text-action-foreground hover:bg-action-primary-hover active:bg-action-primary-active";
+const secondaryActionClass =
+  "h-12 rounded-sm border border-strong bg-raised px-5 text-button text-foreground hover:bg-inset";
+
+function getResultCountText(meta: PaginationMeta, shown: number): string {
+  if (meta.total === 0) return "0 products";
+  if (shown === 0) return "No products on this page";
+  if (meta.total === 1) return "1 product";
+  const start = (meta.page - 1) * meta.limit + 1;
+  const end = start + shown - 1;
+  return `${start}–${end} of ${meta.total} products`;
+}
+
+export function CatalogView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const mobileFiltersButtonRef = useRef<HTMLButtonElement>(null);
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [productsReloadToken, setProductsReloadToken] = useState(0);
+  const [categoriesReloadToken, setCategoriesReloadToken] = useState(0);
+  const [productsResult, setProductsResult] = useState<ProductsResult | null>(
+    null,
+  );
+  const [categoriesResult, setCategoriesResult] =
+    useState<CategoriesResult | null>(null);
+
+  const queryString = searchParams.toString();
+  const state = useMemo(
+    () => parseCatalogSearchParams(new URLSearchParams(queryString)),
+    [queryString],
+  );
+  const listParams = useMemo(() => buildCatalogListParams(state), [state]);
+  const listKey = useMemo(
+    () =>
+      JSON.stringify({
+        params: listParams,
+        reload: productsReloadToken,
+      }),
+    [listParams, productsReloadToken],
+  );
+  const categoriesKey = `categories:${categoriesReloadToken}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    getPublicProducts(listParams, { signal: controller.signal })
+      .then(({ data, meta }) => {
+        if (!active) return;
+        setProductsResult({
+          key: listKey,
+          status: "success",
+          products: data,
+          meta,
+        });
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (error instanceof ApiError && error.code === "REQUEST_ABORTED") {
+          return;
+        }
+        setProductsResult({
+          key: listKey,
+          status: "error",
+          error: describeApiError(
+            error,
+            "We couldn’t load products right now. Try again.",
+          ),
+        });
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [listKey, listParams]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    getPublicCategories({ signal: controller.signal })
+      .then(({ data }) => {
+        if (!active) return;
+        setCategoriesResult({ key: categoriesKey, status: "success", data });
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (error instanceof ApiError && error.code === "REQUEST_ABORTED") {
+          return;
+        }
+        const info = describeApiError(
+          error,
+          "We couldn’t load categories right now.",
+        );
+        setCategoriesResult({
+          key: categoriesKey,
+          status: "error",
+          message: info.message,
+        });
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [categoriesKey]);
+
+  const categories: CategoriesState = useMemo(() => {
+    if (categoriesResult === null || categoriesResult.key !== categoriesKey) {
+      return { status: "loading" };
+    }
+    return categoriesResult.status === "success"
+      ? { status: "success", data: categoriesResult.data }
+      : { status: "error", message: categoriesResult.message };
+  }, [categoriesKey, categoriesResult]);
+
+  const current =
+    productsResult !== null && productsResult.key === listKey
+      ? productsResult
+      : null;
+  const isLoading = current === null;
+
+  const activeFilters = hasActiveCatalogFilters(state);
+  const railFilterCount = countRailFilters(state);
+  const selectedCategoryName =
+    state.category === null
+      ? null
+      : categories.status === "success"
+        ? (categories.data.find((item) => item.slug === state.category)?.name ??
+          state.category)
+        : state.category;
+
+  function scrollToResults() {
+    const node = document.getElementById("catalog-results-top");
+    if (node === null) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    node.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
+  function navigate(updates: Partial<CatalogHrefState>) {
+    const href = buildCatalogHref(state, updates);
+    router.push(href, { scroll: false });
+    scrollToResults();
+  }
+
+  function handleSearch(query: string) {
+    const trimmed = query.trim().slice(0, 100);
+    navigate({ q: trimmed === "" ? null : trimmed });
+  }
+
+  function handleCategoryChange(slug: string | null) {
+    navigate({ category: slug });
+  }
+
+  function handleApplyPrice(minPrice: string | null, maxPrice: string | null) {
+    navigate({ minPrice, maxPrice });
+  }
+
+  function handleSortChange(sort: CatalogSort) {
+    navigate({ sort });
+  }
+
+  function clearAllFilters() {
+    navigate({ q: null, category: null, minPrice: null, maxPrice: null, page: 1 });
+  }
+
+  const chips: ActiveFilterChip[] = [];
+  if (state.q !== null) {
+    chips.push({
+      key: "q",
+      label: `Search: “${state.q}”`,
+      onRemove: () => navigate({ q: null }),
+    });
+  }
+  if (state.category !== null && selectedCategoryName !== null) {
+    chips.push({
+      key: "category",
+      label: `Category: ${selectedCategoryName}`,
+      onRemove: () => navigate({ category: null }),
+    });
+  }
+  if (state.minPrice !== null && state.maxPrice !== null) {
+    chips.push({
+      key: "price",
+      label: `Price: ${state.minPrice} – ${state.maxPrice}`,
+      onRemove: () => navigate({ minPrice: null, maxPrice: null }),
+    });
+  } else if (state.minPrice !== null) {
+    chips.push({
+      key: "price",
+      label: `Min price: ${state.minPrice}`,
+      onRemove: () => navigate({ minPrice: null, maxPrice: null }),
+    });
+  } else if (state.maxPrice !== null) {
+    chips.push({
+      key: "price",
+      label: `Max price: ${state.maxPrice}`,
+      onRemove: () => navigate({ minPrice: null, maxPrice: null }),
+    });
+  }
+
+  const statusText = isLoading
+    ? "Loading products…"
+    : current.status === "error"
+      ? ""
+      : getResultCountText(current.meta, current.products.length);
+
+  const priceKey = `${state.minPrice ?? ""}|${state.maxPrice ?? ""}`;
+
+  return (
+    <main id="main-content" className="container-page py-section-compact">
+      <header className="max-w-measure">
+        <h1 className="font-heading text-h1 font-bold text-foreground">
+          Browse digital products
+        </h1>
+        <p className="mt-4 max-w-measure-deck text-lead text-secondary">
+          Approved digital products from independent creators.
+        </p>
+      </header>
+
+      <div className="mt-8">
+        <SearchForm
+          key={state.q ?? ""}
+          initialQuery={state.q ?? ""}
+          onSearch={handleSearch}
+        />
+      </div>
+
+      <div className="mt-8 grid items-start gap-gutter lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+        <aside aria-label="Product filters" className="hidden lg:block">
+          <div className="sticky top-[88px]">
+            <CatalogFiltersRail
+              key={priceKey}
+              categories={categories}
+              selectedCategory={state.category}
+              initialMinPrice={state.minPrice}
+              initialMaxPrice={state.maxPrice}
+              hasActiveFilters={activeFilters}
+              onCategoryChange={handleCategoryChange}
+              onApplyPrice={handleApplyPrice}
+              onClearFilters={clearAllFilters}
+              onRetryCategories={() =>
+                setCategoriesReloadToken((token) => token + 1)
+              }
+            />
+          </div>
+        </aside>
+
+        <section aria-label="Products" className="min-w-0">
+          <div id="catalog-results-top" className="scroll-mt-24">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                ref={mobileFiltersButtonRef}
+                type="button"
+                variant="outline"
+                onClick={() => setFiltersOpen(true)}
+                className="h-11 rounded-sm border-strong bg-surface px-4 text-button text-foreground hover:bg-raised lg:hidden"
+              >
+                <SlidersHorizontal aria-hidden="true" className="size-4" />
+                Filters
+                {railFilterCount > 0 && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex min-w-5 items-center justify-center rounded-xs bg-action-primary px-1.5 text-meta font-semibold text-action-foreground tabular-nums"
+                    >
+                      {railFilterCount}
+                    </span>
+                    <span className="sr-only">, {railFilterCount} active</span>
+                  </>
+                )}
+              </Button>
+
+              <SortSelect
+                value={state.sort}
+                onChange={handleSortChange}
+                className="min-w-0 flex-1 sm:max-w-64 lg:order-1 lg:flex-none lg:basis-64"
+              />
+
+              <p
+                role="status"
+                aria-live="polite"
+                className="order-last w-full text-body-sm text-secondary tabular-nums lg:order-2 lg:ml-auto lg:w-auto"
+              >
+                {statusText}
+              </p>
+            </div>
+
+            <ActiveFilterChips chips={chips} onClearAll={clearAllFilters} />
+
+            {state.priceError !== null && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2.5 rounded-sm border border-warning-border bg-warning-bg p-4 text-warning"
+              >
+                <Info
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0"
+                  strokeWidth={1.75}
+                />
+                <p className="text-body-sm">
+                  We couldn’t apply the price range from this link, so no price
+                  limit was used. {state.priceError}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-5" aria-busy={isLoading ? "true" : undefined}>
+            {isLoading ? (
+              <CatalogResultsSkeleton count={9} />
+            ) : current.status === "error" ? (
+              <ErrorPanel
+                title="We couldn’t load products"
+                error={current.error}
+                onRetry={() =>
+                  setProductsReloadToken((token) => token + 1)
+                }
+              />
+            ) : current.products.length === 0 ? (
+              current.meta.total > 0 ? (
+                <div role="status">
+                  <EmptyState
+                    icon={PackageSearch}
+                    heading="No products on this page"
+                    body="This page is past the end of the results. Return to the first page to keep browsing."
+                    actions={
+                      <>
+                        <Button
+                          type="button"
+                          className={primaryActionClass}
+                          onClick={() => navigate({ page: 1 })}
+                        >
+                          Back to first page
+                        </Button>
+                        {activeFilters && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className={secondaryActionClass}
+                            onClick={clearAllFilters}
+                          >
+                            Clear filters
+                          </Button>
+                        )}
+                      </>
+                    }
+                  />
+                </div>
+              ) : activeFilters || state.page > 1 ? (
+                <div role="status">
+                  <EmptyState
+                    icon={PackageSearch}
+                    heading="No products match these filters"
+                    body="Try a broader price range, another category, or a different search."
+                    actions={
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className={secondaryActionClass}
+                        onClick={clearAllFilters}
+                      >
+                        Clear filters
+                      </Button>
+                    }
+                  />
+                </div>
+              ) : (
+                <EmptyState
+                  icon={PackageSearch}
+                  heading="No products published yet"
+                  body="Approved digital products from independent creators will appear here once they’re listed."
+                  actions={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className={secondaryActionClass}
+                      onClick={() => setProductsReloadToken((token) => token + 1)}
+                    >
+                      Check again
+                    </Button>
+                  }
+                />
+              )
+            ) : (
+              <>
+                <ProductGrid products={current.products} />
+                <CatalogPagination
+                  meta={current.meta}
+                  currentPage={state.page}
+                  buildHref={(page) => buildCatalogHref(state, { page })}
+                  onNavigate={scrollToResults}
+                />
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+
+      <CatalogFiltersSheet
+        key={`${priceKey}|${filtersOpen ? "open" : "closed"}`}
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        categories={categories}
+        selectedCategory={state.category}
+        initialMinPrice={state.minPrice}
+        initialMaxPrice={state.maxPrice}
+        hasActiveFilters={activeFilters}
+        onCategoryChange={handleCategoryChange}
+        onApplyPrice={handleApplyPrice}
+        onClearFilters={clearAllFilters}
+        onRetryCategories={() =>
+          setCategoriesReloadToken((token) => token + 1)
+        }
+        returnFocusTo={mobileFiltersButtonRef}
+      />
+    </main>
+  );
+}

@@ -36,6 +36,50 @@ export interface ApiClientOptions {
   fetchImpl?: typeof fetch;
 }
 
+/** Standard pagination metadata returned alongside collection responses. */
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+interface RawEnvelope {
+  data: unknown;
+  meta: unknown;
+}
+
+function parsePaginationMeta(value: unknown): PaginationMeta {
+  if (
+    !isRecord(value) ||
+    typeof value.page !== "number" ||
+    typeof value.limit !== "number" ||
+    typeof value.total !== "number" ||
+    typeof value.totalPages !== "number" ||
+    !Number.isInteger(value.page) ||
+    !Number.isInteger(value.limit) ||
+    !Number.isInteger(value.total) ||
+    !Number.isInteger(value.totalPages) ||
+    value.page < 1 ||
+    value.limit < 1 ||
+    value.total < 0 ||
+    value.totalPages < 0
+  ) {
+    throw new ApiError({
+      status: null,
+      code: "INVALID_RESPONSE",
+      message: "The API returned an unexpected pagination response.",
+    });
+  }
+
+  return {
+    page: value.page,
+    limit: value.limit,
+    total: value.total,
+    totalPages: value.totalPages,
+  };
+}
+
 function trimTrailingSlashes(value: string): string {
   return value.replace(/\/+$/, "");
 }
@@ -139,7 +183,10 @@ export class ApiClient {
       ((input, init) => globalThis.fetch(input, init));
   }
 
-  async request<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  private async requestEnvelope(
+    path: string,
+    options: ApiRequestOptions = {},
+  ): Promise<RawEnvelope> {
     const {
       method = "GET",
       query,
@@ -196,7 +243,7 @@ export class ApiClient {
       const responseRequestId = response.headers.get("X-Request-Id");
 
       if (response.status === 204) {
-        return undefined as T;
+        return { data: undefined, meta: undefined };
       }
 
       const text = await response.text();
@@ -238,7 +285,7 @@ export class ApiClient {
         });
       }
 
-      return payload.data as T;
+      return { data: payload.data, meta: payload.meta };
     } catch (error) {
       if (error instanceof ApiError) throw error;
       if (error instanceof AuthClientError) {
@@ -282,6 +329,29 @@ export class ApiClient {
     } finally {
       if (timeoutId !== null) clearTimeout(timeoutId);
     }
+  }
+
+  async request<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+    const envelope = await this.requestEnvelope(path, options);
+    return envelope.data as T;
+  }
+
+  /**
+   * GET a paginated collection, preserving both the unwrapped `data` array and
+   * the standard `{ page, limit, total, totalPages }` metadata envelope.
+   */
+  async getCollection<T>(
+    path: string,
+    options: Omit<ApiRequestOptions, "method" | "body"> = {},
+  ): Promise<{ data: T; meta: PaginationMeta }> {
+    const envelope = await this.requestEnvelope(path, {
+      ...options,
+      method: "GET",
+    });
+    return {
+      data: envelope.data as T,
+      meta: parsePaginationMeta(envelope.meta),
+    };
   }
 
   get<T>(
