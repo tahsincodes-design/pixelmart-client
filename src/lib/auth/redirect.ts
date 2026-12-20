@@ -73,6 +73,9 @@ export function isRoleAuthorizedForPath(
   if (isWithinRoute(pathname, "/checkout")) {
     return role === "buyer" || role === "seller";
   }
+  if (isWithinRoute(pathname, "/orders")) {
+    return role === "buyer" || role === "seller";
+  }
   if (isWithinRoute(pathname, "/cart")) {
     return role === "buyer" || role === "seller";
   }

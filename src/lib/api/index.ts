@@ -29,3 +29,4 @@ export {
   unpublishSellerProduct,
   updateSellerProduct,
 } from "./seller";
+export { getOrder, getOrders, getOrderStatus, type OrderListQuery } from "./orders";

@@ -139,6 +139,17 @@ export function CheckoutReturnStatus({
             Check again
           </Button>
         )}
+        {state === "success" && order !== null && (
+          <Button
+            asChild
+            variant="outline"
+            className="mt-7 h-11 rounded-sm border-strong bg-raised px-4 text-button text-foreground hover:bg-inset"
+          >
+            <Link href={`/orders/${encodeURIComponent(order.orderId)}`}>
+              View order details
+            </Link>
+          </Button>
+        )}
         <Button
           asChild
           className="mt-7 h-11 rounded-sm bg-action-primary px-4 text-button text-action-foreground hover:bg-action-primary-hover"

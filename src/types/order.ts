@@ -11,3 +11,19 @@ export interface OrderStatus {
   currency: string;
   paidAt: string | null;
 }
+
+export interface OrderItemSnapshot {
+  productSlug: string;
+  title: string;
+  quantity: number;
+  unitPriceMinor: number;
+  lineTotalMinor: number;
+  currency: string;
+}
+
+export interface OrderView extends Omit<OrderStatus, "amountMinor"> {
+  items: OrderItemSnapshot[];
+  subtotalMinor: number;
+  totalMinor: number;
+  createdAt: string;
+}

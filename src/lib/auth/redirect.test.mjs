@@ -27,6 +27,9 @@ test("profile, cart and checkout apply their documented role permissions", () =>
   assert.equal(isRoleAuthorizedForPath("/checkout", "buyer"), true);
   assert.equal(isRoleAuthorizedForPath("/checkout", "seller"), true);
   assert.equal(isRoleAuthorizedForPath("/checkout", "admin"), false);
+  assert.equal(isRoleAuthorizedForPath("/orders", "buyer"), true);
+  assert.equal(isRoleAuthorizedForPath("/orders/67a000000000000000000001", "seller"), true);
+  assert.equal(isRoleAuthorizedForPath("/orders", "admin"), false);
 });
 
 test("login redirects unauthorized next paths to the role dashboard", () => {

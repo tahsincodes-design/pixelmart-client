@@ -60,6 +60,10 @@ export function PublicHeader() {
   const user = hydrated ? (session?.user ?? null) : null;
   const sessionPending = !hydrated || isLoading;
   const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
+  const navLinks =
+    user !== null && (user.role === "buyer" || user.role === "seller")
+      ? [...NAV_LINKS, { href: "/orders", label: "Orders" }]
+      : NAV_LINKS;
   const cartCount = cart?.itemCount ?? 0;
   const showCart = user === null || user.role === "buyer" || user.role === "seller";
 
@@ -80,7 +84,7 @@ export function PublicHeader() {
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const active =
                 pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
@@ -208,7 +212,7 @@ export function PublicHeader() {
           className="border-t border-default bg-surface lg:hidden"
         >
           <div className="container-page flex flex-col py-3">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const active =
                 pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
