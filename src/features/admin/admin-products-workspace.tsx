@@ -32,8 +32,10 @@ import {
   getAdminProducts,
   moderateAdminProduct,
 } from "@/lib/api/admin";
+import { getPublicCategories } from "@/lib/api/catalog";
 import { ApiError, type PaginationMeta } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
+import type { CategoryPublic } from "@/types/catalog";
 import type {
   AdminProduct,
   AdminProductModerationAction,
@@ -129,6 +131,44 @@ export function AdminProductsWorkspace({
   const [decision, setDecision] = useState<AdminProductModerationAction | null>(null);
   const [reason, setReason] = useState("");
   const [decisionBusy, setDecisionBusy] = useState(false);
+  const [categories, setCategories] = useState<CategoryPublic[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const [categoryReloadKey, setCategoryReloadKey] = useState(0);
+  const [approveCategoryId, setApproveCategoryId] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    void getPublicCategories({ signal: controller.signal })
+      .then((result) => {
+        if (!active) return;
+        setCategories(result.data);
+        setCategoriesError(null);
+      })
+      .catch((error: unknown) => {
+        if (
+          !active ||
+          (error instanceof ApiError && error.code === "REQUEST_ABORTED")
+        ) {
+          return;
+        }
+        setCategoriesError(messageFor(error));
+      })
+      .finally(() => {
+        if (active) setCategoriesLoading(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [categoryReloadKey]);
+
+  function retryCategories() {
+    setCategoriesLoading(true);
+    setCategoriesError(null);
+    setCategoryReloadKey((value) => value + 1);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -219,17 +259,34 @@ export function AdminProductsWorkspace({
     if (selectedProduct === null || decision === null) return;
     const note = reason.trim();
     if (decision !== "approve" && note.length === 0) return;
+    const currentCategoryId = selectedProduct.category?.id ?? null;
+    const targetCategoryId =
+      approveCategoryId !== ""
+        ? approveCategoryId
+        : currentCategoryId !== null &&
+            categories.some((category) => category.id === currentCategoryId)
+          ? currentCategoryId
+          : "";
+    if (decision === "approve" && targetCategoryId === "") return;
     setDecisionBusy(true);
     try {
+      const categoryChanged =
+        decision === "approve" && currentCategoryId !== targetCategoryId;
       const updated = await moderateAdminProduct(
         selectedProduct.id,
         decision,
         note.length > 0 ? note : undefined,
+        categoryChanged ? targetCategoryId : undefined,
       );
       setSelectedProduct(updated);
-      toast.success(successMessage(decision));
+      toast.success(
+        categoryChanged
+          ? "Product approved, reassigned to the new category and published."
+          : successMessage(decision),
+      );
       setDecision(null);
       setReason("");
+      setApproveCategoryId("");
       refresh();
     } catch (error) {
       toast.error(messageFor(error));
@@ -238,8 +295,27 @@ export function AdminProductsWorkspace({
     }
   }
 
+  function openApproveDecision(product: AdminProduct) {
+    const currentCategoryId = product.category?.id ?? "";
+    setReason("");
+    setApproveCategoryId(
+      categories.some((category) => category.id === currentCategoryId)
+        ? currentCategoryId
+        : "",
+    );
+    setDecision("approve");
+  }
+
   const pageCount = meta?.totalPages ?? 0;
   const needsReason = decision === "reject" || decision === "unpublish";
+  const currentApproveCategoryId = selectedProduct?.category?.id ?? null;
+  const approveCategoryValue =
+    approveCategoryId !== ""
+      ? approveCategoryId
+      : currentApproveCategoryId !== null &&
+          categories.some((category) => category.id === currentApproveCategoryId)
+        ? currentApproveCategoryId
+        : "";
 
   return (
     <main id="main-content" className="container-dashboard px-gutter py-8 sm:py-12">
@@ -526,10 +602,7 @@ export function AdminProductsWorkspace({
                   <Button
                     type="button"
                     disabled={decisionBusy}
-                    onClick={() => {
-                      setReason("");
-                      setDecision("approve");
-                    }}
+                    onClick={() => openApproveDecision(selectedProduct)}
                   >
                     <Check aria-hidden="true" />
                     Approve
@@ -573,6 +646,69 @@ export function AdminProductsWorkspace({
                 : `${detailIntro(decision)} ${selectedProduct?.title ?? ""}`}
             </DialogDescription>
           </DialogHeader>
+          {decision === "approve" && (
+            <div className="px-5 pb-5 sm:px-6">
+              <label htmlFor="approve-category" className="block text-label font-medium">
+                Category
+                <span className="mt-2 block text-body-sm font-normal text-secondary">
+                  Keep the seller’s category or reassign this product before publishing.
+                </span>
+              </label>
+              {categoriesLoading ? (
+                <p
+                  role="status"
+                  className="mt-3 flex items-center gap-2 text-body-sm text-secondary"
+                >
+                  <LoaderCircle
+                    aria-hidden="true"
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                  />
+                  Loading active categories…
+                </p>
+              ) : categoriesError !== null ? (
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-body-sm text-danger">
+                  <span>{categoriesError}</span>
+                  <Button type="button" variant="outline" size="sm" onClick={retryCategories}>
+                    Retry categories
+                  </Button>
+                </div>
+              ) : (
+                <Select
+                  value={approveCategoryValue}
+                  onValueChange={setApproveCategoryId}
+                  disabled={decisionBusy || categories.length === 0}
+                >
+                  <SelectTrigger id="approve-category" className="mt-2">
+                    <SelectValue placeholder="Choose a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {categoriesError === null &&
+                !categoriesLoading &&
+                categories.length === 0 && (
+                  <p className="mt-2 text-body-sm text-danger">
+                    No active categories are available. Add or re-enable one in category
+                    governance before approving this product.
+                  </p>
+                )}
+              {selectedProduct?.category != null && (
+                <p className="mt-2 text-meta text-secondary">
+                  Currently {selectedProduct.category.name}
+                  {approveCategoryValue !== "" &&
+                  approveCategoryValue !== selectedProduct.category.id
+                    ? " · will be reassigned on approval"
+                    : ""}
+                </p>
+              )}
+            </div>
+          )}
           {needsReason && (
             <div className="px-5 pb-5 sm:px-6">
               <label htmlFor="moderation-reason" className="block text-label font-medium">
@@ -595,7 +731,16 @@ export function AdminProductsWorkspace({
             </div>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={decisionBusy} onClick={() => setDecision(null)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={decisionBusy}
+              onClick={() => {
+                setDecision(null);
+                setReason("");
+                setApproveCategoryId("");
+              }}
+            >
               Cancel
             </Button>
             <Button
@@ -604,7 +749,11 @@ export function AdminProductsWorkspace({
               disabled={
                 decision === null ||
                 decisionBusy ||
-                (needsReason && reason.trim().length === 0)
+                (needsReason && reason.trim().length === 0) ||
+                (decision === "approve" &&
+                  (categoriesLoading ||
+                    categoriesError !== null ||
+                    approveCategoryValue === ""))
               }
               onClick={() => void confirmDecision()}
             >

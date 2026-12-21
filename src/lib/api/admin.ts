@@ -39,11 +39,16 @@ export function getAdminProduct(
   });
 }
 
-/** `POST /api/v1/admin/products/:id/moderation` — guarded admin decision. */
+/**
+ * `POST /api/v1/admin/products/:id/moderation` — guarded admin decision.
+ * `categoryId` is only accepted with `approve`, where it reassigns the product
+ * to another active category before publishing.
+ */
 export function moderateAdminProduct(
   id: string,
   action: AdminProductModerationAction,
   reason?: string,
+  categoryId?: string,
 ): Promise<AdminProduct> {
   return api.post<AdminProduct>(
     `/admin/products/${encodeURIComponent(id)}/moderation`,
@@ -51,6 +56,9 @@ export function moderateAdminProduct(
       body: {
         action,
         ...(reason !== undefined ? { reason } : {}),
+        ...(action === "approve" && categoryId !== undefined
+          ? { categoryId }
+          : {}),
       },
       authenticated: true,
     },

@@ -156,6 +156,14 @@ export function SellerProductsWorkspace() {
     setCategoryReloadKey((value) => value + 1);
   }
 
+  function addCategory(category: CategoryPublic) {
+    setCategories((current) =>
+      [...current.filter((item) => item.id !== category.id), category].sort(
+        (left, right) => left.name.localeCompare(right.name),
+      ),
+    );
+  }
+
   function openCreate() {
     setEditorProduct(null);
     setSaveError(null);
@@ -560,6 +568,7 @@ export function SellerProductsWorkspace() {
         onSave={saveProduct}
         onClearError={() => setSaveError(null)}
         onRetryCategories={retryCategories}
+        onCategoryCreated={addCategory}
         onUploadComplete={(result) => {
           setEditorProduct((current) =>
             current === null

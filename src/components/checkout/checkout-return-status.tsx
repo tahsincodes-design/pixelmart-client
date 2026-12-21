@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
-import { getOrderStatus } from "@/lib/api/orders";
+import { getOrderStatus, reconcileOrderPayment } from "@/lib/api/orders";
 import { getPaymentReturnState } from "@/lib/checkout/payment-status";
 import type { OrderStatus } from "@/types/order";
 
@@ -21,15 +21,23 @@ function failureMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 404) {
     return "This order isn’t available for the signed-in account.";
   }
+  if (error instanceof ApiError && error.status === 409) {
+    return error.message;
+  }
+  if (error instanceof ApiError && error.status === 503) {
+    return "Stripe verification is temporarily unavailable. Try again shortly.";
+  }
   return "We couldn’t retrieve the latest order status. Try again shortly.";
 }
 
 export function CheckoutReturnStatus({
   mode,
   orderId,
+  sessionId = null,
 }: {
   mode: ReturnMode;
   orderId: string | null;
+  sessionId?: string | null;
 }) {
   const [order, setOrder] = useState<OrderStatus | null>(null);
   const [requestState, setRequestState] = useState<
@@ -48,9 +56,14 @@ export function CheckoutReturnStatus({
     let timer: ReturnType<typeof setTimeout> | undefined;
     let polls = 0;
 
-    async function refresh(targetOrderId: string) {
+    async function refresh(targetOrderId: string, reconcile: boolean) {
       try {
-        const latest = await getOrderStatus(targetOrderId);
+        // On the success return, ask the server to verify the stored Stripe
+        // Checkout Session directly instead of waiting for webhook delivery.
+        // Later polls only read the local order status.
+        const latest = reconcile
+          ? await reconcileOrderPayment(targetOrderId, sessionId)
+          : await getOrderStatus(targetOrderId);
         if (!active) return;
         setOrder(latest);
         setRequestState("ready");
@@ -61,7 +74,7 @@ export function CheckoutReturnStatus({
         ) {
           polls += 1;
           timer = setTimeout(
-            () => void refresh(targetOrderId),
+            () => void refresh(targetOrderId, false),
             POLL_INTERVAL_MS,
           );
         }
@@ -73,12 +86,12 @@ export function CheckoutReturnStatus({
       }
     }
 
-    void refresh(currentOrderId);
+    void refresh(currentOrderId, mode === "success");
     return () => {
       active = false;
       if (timer !== undefined) clearTimeout(timer);
     };
-  }, [orderId, retry]);
+  }, [mode, orderId, retry, sessionId]);
 
   const state = getPaymentReturnState(order);
   const heading =

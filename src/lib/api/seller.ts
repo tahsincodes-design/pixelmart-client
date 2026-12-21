@@ -7,6 +7,7 @@ import {
   type ApiErrorCode,
 } from "@/lib/api/errors";
 import { clearAuthAccessToken, getAccessToken } from "@/lib/auth/client";
+import type { CategoryPublic } from "@/types/catalog";
 import type {
   SellerProduct,
   SellerProductInput,
@@ -199,6 +200,31 @@ export async function uploadSellerProductDeliverable(
       throw retryError;
     }
   }
+}
+
+export interface CreateSellerCategoryInput {
+  name: string;
+  description?: string;
+}
+
+/**
+ * `POST /api/v1/seller/categories` — saves a seller-submitted custom category.
+ * The server derives the slug, checks duplicates case-insensitively and sets
+ * all audit fields.
+ */
+export function createSellerCategory(
+  input: CreateSellerCategoryInput,
+): Promise<CategoryPublic> {
+  const description = input.description?.trim();
+  return api.post<CategoryPublic>("/seller/categories", {
+    body: {
+      name: input.name.trim(),
+      ...(description !== undefined && description !== ""
+        ? { description }
+        : {}),
+    },
+    authenticated: true,
+  });
 }
 
 /** `POST /api/v1/seller/products` — creates an unpublished draft. */

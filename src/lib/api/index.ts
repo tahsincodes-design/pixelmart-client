@@ -22,12 +22,20 @@ export {
 } from "./catalog";
 export {
   archiveSellerProduct,
+  createSellerCategory,
   createSellerProduct,
   getSellerProduct,
   getSellerProducts,
   submitSellerProduct,
   unpublishSellerProduct,
   updateSellerProduct,
+  type CreateSellerCategoryInput,
 } from "./seller";
-export { getOrder, getOrders, getOrderStatus, type OrderListQuery } from "./orders";
+export {
+  getOrder,
+  getOrders,
+  getOrderStatus,
+  reconcileOrderPayment,
+  type OrderListQuery,
+} from "./orders";
 export { downloadProduct, parseDownloadFilename } from "./downloads";

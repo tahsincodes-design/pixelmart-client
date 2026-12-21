@@ -9,6 +9,24 @@ export function getOrderStatus(orderId: string): Promise<OrderStatus> {
   );
 }
 
+/**
+ * `POST /api/v1/orders/:id/reconcile` — asks the server to verify the stored
+ * Stripe Checkout Session and idempotently fulfill the order. The browser
+ * `sessionId` from the return URL is only a hint checked against the stored id.
+ */
+export function reconcileOrderPayment(
+  orderId: string,
+  sessionId?: string | null,
+): Promise<OrderStatus> {
+  return api.post<OrderStatus>(
+    `/orders/${encodeURIComponent(orderId)}/reconcile`,
+    {
+      body: sessionId ? { sessionId } : {},
+      authenticated: true,
+    },
+  );
+}
+
 export type OrderListQuery = {
   page: number;
   limit: number;

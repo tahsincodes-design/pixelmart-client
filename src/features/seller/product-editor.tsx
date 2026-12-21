@@ -7,6 +7,7 @@ import {
   ImagePlus,
   LoaderCircle,
   LockKeyhole,
+  Plus,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/select";
 import { ApiError } from "@/lib/api";
 import {
+  createSellerCategory,
   uploadSellerProductDeliverable,
   type SellerDeliverableUploadResult,
 } from "@/lib/api/seller";
@@ -166,6 +168,7 @@ type ProductEditorProps = {
   onSave: (input: SellerProductInput) => Promise<SaveProductResult>;
   onClearError: () => void;
   onRetryCategories: () => void;
+  onCategoryCreated: (category: CategoryPublic) => void;
   onUploadComplete: (result: SellerDeliverableUploadResult) => void;
 };
 
@@ -181,6 +184,7 @@ export function ProductEditor({
   onSave,
   onClearError,
   onRetryCategories,
+  onCategoryCreated,
   onUploadComplete,
 }: ProductEditorProps) {
   const [draft, setDraft] = useState<ProductDraft>(() => draftFromProduct(product));
@@ -194,6 +198,58 @@ export function ProductEditor({
   const [uploadComplete, setUploadComplete] = useState(false);
   const [confirmReplacement, setConfirmReplacement] = useState(false);
   const [createdInSession, setCreatedInSession] = useState(false);
+  const [categoryFormOpen, setCategoryFormOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryDescription, setNewCategoryDescription] = useState("");
+  const [categoryFormError, setCategoryFormError] = useState<string | null>(null);
+  const [categorySaving, setCategorySaving] = useState(false);
+
+  function closeCategoryForm() {
+    if (categorySaving) return;
+    setCategoryFormOpen(false);
+    setNewCategoryName("");
+    setNewCategoryDescription("");
+    setCategoryFormError(null);
+  }
+
+  async function submitCategory() {
+    if (categorySaving) return;
+    const name = newCategoryName.trim();
+    const description = newCategoryDescription.trim();
+    if (name.length < 2) {
+      setCategoryFormError("Enter a category name with at least 2 characters.");
+      return;
+    }
+    if (name.length > 60) {
+      setCategoryFormError("Category names can be up to 60 characters.");
+      return;
+    }
+    if (description.length > 300) {
+      setCategoryFormError("Descriptions can be up to 300 characters.");
+      return;
+    }
+    setCategorySaving(true);
+    setCategoryFormError(null);
+    try {
+      const created = await createSellerCategory({
+        name,
+        ...(description !== "" ? { description } : {}),
+      });
+      onCategoryCreated(created);
+      setDraft((current) => ({ ...current, categoryId: created.id }));
+      clearFieldError("categoryId");
+      setLocalError(null);
+      onClearError();
+      setNewCategoryName("");
+      setNewCategoryDescription("");
+      setCategoryFormOpen(false);
+      toast.success(`Category “${created.name}” added and selected.`);
+    } catch (error) {
+      setCategoryFormError(apiErrorMessage(error));
+    } finally {
+      setCategorySaving(false);
+    }
+  }
 
   function clearFieldError(key: string) {
     setFieldErrors((current) => {
@@ -590,9 +646,30 @@ export function ProductEditor({
               <FieldError id="product-currency-error" message={fieldErrors.currency} />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="product-category" className={fieldClassName()}>
-                Category
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="product-category" className={fieldClassName()}>
+                  Category
+                </label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={categoryLoading || categoryError !== null || categorySaving}
+                  aria-expanded={categoryFormOpen}
+                  aria-controls="product-new-category"
+                  onClick={() => {
+                    if (categoryFormOpen) {
+                      closeCategoryForm();
+                    } else {
+                      setCategoryFormOpen(true);
+                      setCategoryFormError(null);
+                    }
+                  }}
+                >
+                  <Plus aria-hidden="true" />
+                  New category
+                </Button>
+              </div>
               <Select
                 value={draft.categoryId}
                 onValueChange={(value) => change("categoryId", value)}
@@ -650,10 +727,155 @@ export function ProductEditor({
                 </div>
               ) : categories.length === 0 ? (
                 <p className="mt-2 text-body-sm text-secondary">
-                  No active product categories are available yet. Contact a
-                  marketplace administrator.
+                  No active product categories are available yet. Add a custom
+                  category to get started.
                 </p>
               ) : null}
+              {categoryFormOpen && (
+                <div
+                  id="product-new-category"
+                  role="group"
+                  aria-labelledby="product-new-category-title"
+                  className="mt-4 border border-default bg-subtle p-4 sm:p-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3
+                        id="product-new-category-title"
+                        className="text-label font-semibold text-foreground"
+                      >
+                        Add a custom category
+                      </h3>
+                      <p className="mt-1 max-w-measure-deck text-meta text-secondary">
+                        Can’t find a fit? Suggest a focused category. It is saved
+                        immediately, selected for this product, and available for
+                        admin review.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Close new category form"
+                      disabled={categorySaving}
+                      onClick={closeCategoryForm}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
+                  </div>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="new-category-name"
+                        className="block text-label font-medium text-foreground"
+                      >
+                        Category name
+                      </label>
+                      <Input
+                        id="new-category-name"
+                        className="mt-2 bg-surface"
+                        value={newCategoryName}
+                        maxLength={60}
+                        autoComplete="off"
+                        autoFocus
+                        placeholder="e.g. Hand Lettering"
+                        disabled={categorySaving}
+                        aria-invalid={categoryFormError !== null ? true : undefined}
+                        aria-describedby={
+                          categoryFormError !== null
+                            ? "new-category-error"
+                            : "new-category-name-help"
+                        }
+                        onChange={(event) => {
+                          setNewCategoryName(event.target.value);
+                          setCategoryFormError(null);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            void submitCategory();
+                          }
+                        }}
+                      />
+                      <span
+                        id="new-category-name-help"
+                        className="mt-1 block text-meta text-secondary"
+                      >
+                        2–60 characters. The URL slug is created automatically.
+                      </span>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="new-category-description"
+                        className="block text-label font-medium text-foreground"
+                      >
+                        Description{" "}
+                        <span className="font-normal text-secondary">(optional)</span>
+                      </label>
+                      <Input
+                        id="new-category-description"
+                        className="mt-2 bg-surface"
+                        value={newCategoryDescription}
+                        maxLength={300}
+                        autoComplete="off"
+                        placeholder="What belongs in this category?"
+                        disabled={categorySaving}
+                        onChange={(event) => {
+                          setNewCategoryDescription(event.target.value);
+                          setCategoryFormError(null);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            void submitCategory();
+                          }
+                        }}
+                      />
+                      <span className="mt-1 block text-meta text-secondary">
+                        Up to 300 characters.
+                      </span>
+                    </div>
+                  </div>
+                  {categoryFormError !== null && (
+                    <p
+                      id="new-category-error"
+                      role="alert"
+                      className="mt-3 text-body-sm text-danger"
+                    >
+                      {categoryFormError}
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={categorySaving || newCategoryName.trim().length < 2}
+                      onClick={() => void submitCategory()}
+                    >
+                      {categorySaving ? (
+                        <>
+                          <LoaderCircle
+                            aria-hidden="true"
+                            className="animate-spin motion-reduce:animate-none"
+                          />
+                          Saving…
+                        </>
+                      ) : (
+                        "Save category"
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={categorySaving}
+                      onClick={closeCategoryForm}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="sm:col-span-2">
