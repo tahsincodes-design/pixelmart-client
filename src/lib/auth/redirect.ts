@@ -66,9 +66,7 @@ export function isRoleAuthorizedForPath(
 ): boolean {
   if (isWithinRoute(pathname, "/dashboard/admin")) return role === "admin";
   if (isWithinRoute(pathname, "/dashboard/seller")) return role === "seller";
-  if (isWithinRoute(pathname, "/dashboard/buyer")) {
-    return role === "buyer" || role === "seller";
-  }
+  if (isWithinRoute(pathname, "/dashboard/buyer")) return role === "buyer";
   if (isWithinRoute(pathname, "/profile")) return true;
   if (isWithinRoute(pathname, "/checkout")) {
     return role === "buyer" || role === "seller";

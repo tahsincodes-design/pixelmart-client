@@ -7,8 +7,12 @@ import {
 
 test("dashboard routes follow the approved role permissions", () => {
   assert.equal(isRoleAuthorizedForPath("/dashboard/buyer", "buyer"), true);
-  assert.equal(isRoleAuthorizedForPath("/dashboard/buyer", "seller"), true);
+  assert.equal(isRoleAuthorizedForPath("/dashboard/buyer", "seller"), false);
   assert.equal(isRoleAuthorizedForPath("/dashboard/buyer", "admin"), false);
+  assert.equal(
+    isRoleAuthorizedForPath("/dashboard/buyer/settings", "seller"),
+    false,
+  );
   assert.equal(isRoleAuthorizedForPath("/dashboard/seller", "seller"), true);
   assert.equal(isRoleAuthorizedForPath("/dashboard/seller", "buyer"), false);
   assert.equal(isRoleAuthorizedForPath("/dashboard/seller", "admin"), false);
@@ -39,6 +43,10 @@ test("login redirects unauthorized next paths to the role dashboard", () => {
   );
   assert.equal(
     getAuthRedirectForRole("/dashboard/seller", "seller"),
+    "/dashboard/seller",
+  );
+  assert.equal(
+    getAuthRedirectForRole("/dashboard/buyer", "seller"),
     "/dashboard/seller",
   );
   assert.equal(

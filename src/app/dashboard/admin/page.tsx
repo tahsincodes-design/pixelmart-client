@@ -1,11 +1,14 @@
-import { ProtectedRoute } from "@/components/auth/protected-route";
+import { Suspense } from "react";
+import { ProtectedRoute, ProtectedRouteLoading } from "@/components/auth/protected-route";
 import { AdminProductsWorkspace } from "@/features/admin/admin-products-workspace";
 import { SELLER_PRODUCT_STATUSES } from "@/types/seller";
 
-export default async function AdminDashboardPage({
+type AdminSearchParams = { status?: string | string[] };
+
+async function AdminDashboardContent({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string | string[] }>;
+  searchParams: Promise<AdminSearchParams>;
 }) {
   const params = await searchParams;
   const requestedStatus = Array.isArray(params.status)
@@ -29,5 +32,17 @@ export default async function AdminDashboardPage({
         initialStatus={initialStatus}
       />
     </ProtectedRoute>
+  );
+}
+
+export default function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<AdminSearchParams>;
+}) {
+  return (
+    <Suspense fallback={<ProtectedRouteLoading />}>
+      <AdminDashboardContent searchParams={searchParams} />
+    </Suspense>
   );
 }

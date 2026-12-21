@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ProtectedRoute } from "@/components/auth/protected-route";
+import { ProtectedRoute, ProtectedRouteLoading } from "@/components/auth/protected-route";
 import { OrderDetail } from "@/components/orders/order-detail";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ type OrderPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function OrderPage({ params }: OrderPageProps) {
+async function OrderPageContent({ params }: OrderPageProps) {
   const { id } = await params;
   if (!/^[a-f\d]{24}$/i.test(id)) notFound();
   const orderId = id.toLowerCase();
@@ -25,5 +26,13 @@ export default async function OrderPage({ params }: OrderPageProps) {
     >
       <OrderDetail orderId={orderId} />
     </ProtectedRoute>
+  );
+}
+
+export default function OrderPage({ params }: OrderPageProps) {
+  return (
+    <Suspense fallback={<ProtectedRouteLoading />}>
+      <OrderPageContent params={params} />
+    </Suspense>
   );
 }
