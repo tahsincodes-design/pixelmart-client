@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowUpRight, CircleUserRound, RotateCw } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight, LoaderCircle, RotateCw } from "lucide-react";
+import { toast } from "sonner";
 import { useAuthSession } from "@/components/providers/auth-provider";
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { updateProfile, type AuthUser } from "@/lib/auth/client";
 
 const ROLE_LABELS = {
   buyer: "Buyer",
@@ -88,41 +92,101 @@ export function ProfileView() {
     );
   }
 
-  const { user } = session;
+  return <ProfileDetails user={session.user} refreshSession={refreshSession} />;
+}
+
+function ProfileDetails({
+  user,
+  refreshSession,
+}: {
+  user: AuthUser;
+  refreshSession: () => Promise<void>;
+}) {
+  const [name, setName] = useState(user.name);
+  const [image, setImage] = useState(user.image ?? "");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const role = ROLE_LABELS[user.role];
-  const initials = user.name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
+
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNameError(null);
+    setImageError(null);
+    setSaveError(null);
+
+    const trimmedName = name.trim();
+    const trimmedImage = image.trim();
+    let valid = true;
+
+    if (trimmedName.length === 0 || trimmedName.length > 100) {
+      setNameError("Enter a name using 1 to 100 characters.");
+      valid = false;
+    }
+
+    if (trimmedImage !== "") {
+      try {
+        const url = new URL(trimmedImage);
+        if (
+          (url.protocol !== "https:" && url.protocol !== "http:") ||
+          url.username !== "" ||
+          url.password !== "" ||
+          trimmedImage.length > 2048
+        ) {
+          throw new Error("Invalid profile image URL.");
+        }
+      } catch {
+        setImageError("Enter a valid http or https image URL.");
+        valid = false;
+      }
+    }
+
+    if (!valid) return;
+
+    setSaving(true);
+    try {
+      await updateProfile({
+        name: trimmedName,
+        image: trimmedImage === "" ? null : trimmedImage,
+      });
+      await refreshSession();
+      toast.success("Your profile has been saved.");
+    } catch (caught) {
+      setSaveError(
+        caught instanceof Error
+          ? caught.message
+          : "Your profile could not be saved. Try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <main id="main-content" className="container-page py-10 sm:py-14 lg:py-16">
       <header className="max-w-measure">
-        <p className="text-body-sm text-secondary">Account</p>
-        <h1 className="mt-2 font-heading text-display-l font-bold tracking-[-0.035em]">
+        <h1 className="font-heading text-display-l font-bold tracking-[-0.035em]">
           Your profile
         </h1>
         <p className="mt-4 text-body text-secondary">
-          These details come from your PixelMart account.
+          Update the name and image shown on your PixelMart account.
         </p>
       </header>
 
       <section
-        aria-label="Profile details"
-        className="mt-8 max-w-3xl border border-default bg-surface p-5 sm:p-7"
+        aria-labelledby="profile-editor-title"
+        className="mt-8 max-w-3xl rounded-sm border border-default bg-surface p-5 sm:p-7"
       >
         <div className="flex items-center gap-4 border-b border-subtle pb-6">
-          <span
-            aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center border border-strong bg-raised font-heading text-h4 font-semibold text-foreground"
-          >
-            {initials || <CircleUserRound className="size-6" />}
-          </span>
+          <ProfileAvatar
+            image={image}
+            name={name}
+            className="size-16 text-h4"
+          />
           <div className="min-w-0">
             <h2 className="truncate font-heading text-h3 font-semibold">
-              {user.name}
+              {name.trim() || "Your name"}
             </h2>
             <p className="mt-1 truncate text-body-sm text-secondary">
               {user.email}
@@ -130,13 +194,110 @@ export function ProfileView() {
           </div>
         </div>
 
-        <dl className="grid gap-5 pt-6 sm:grid-cols-2">
-          <div>
-            <dt className="text-meta text-secondary">Name</dt>
-            <dd className="mt-1 break-words text-body text-foreground">
-              {user.name}
-            </dd>
+        <form noValidate onSubmit={(event) => void handleSave(event)} className="pt-6">
+          <h2
+            id="profile-editor-title"
+            className="font-heading text-h4 font-semibold"
+          >
+            Personal details
+          </h2>
+
+          {saveError !== null && (
+            <p
+              role="alert"
+              className="mt-4 border border-danger-border bg-danger-bg px-4 py-3 text-body-sm text-danger"
+            >
+              {saveError}
+            </p>
+          )}
+
+          <div className="mt-5 space-y-5">
+            <div className="space-y-1.5">
+              <label htmlFor="profile-name" className="text-label text-foreground">
+                Name
+              </label>
+              <Input
+                id="profile-name"
+                autoComplete="name"
+                value={name}
+                maxLength={100}
+                aria-invalid={nameError !== null}
+                aria-describedby={nameError !== null ? "profile-name-error" : undefined}
+                onChange={(event) => setName(event.currentTarget.value)}
+              />
+              {nameError !== null && (
+                <p id="profile-name-error" className="text-body-sm text-danger">
+                  {nameError}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="profile-image" className="text-label text-foreground">
+                Profile image URL
+              </label>
+              <Input
+                id="profile-image"
+                type="url"
+                inputMode="url"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="https://example.com/photo.jpg"
+                value={image}
+                maxLength={2048}
+                aria-invalid={imageError !== null}
+                aria-describedby={
+                  imageError !== null ? "profile-image-error" : "profile-image-help"
+                }
+                onChange={(event) => setImage(event.currentTarget.value)}
+              />
+              <p
+                id={imageError !== null ? "profile-image-error" : "profile-image-help"}
+                className={
+                  imageError !== null
+                    ? "text-body-sm text-danger"
+                    : "text-body-sm text-secondary"
+                }
+              >
+                {imageError ?? "Use a public http or https image. Leave blank to remove it."}
+              </p>
+            </div>
           </div>
+
+          <Button
+            type="submit"
+            disabled={saving}
+            className="mt-6 h-11 rounded-sm bg-action-primary text-button text-action-foreground hover:bg-action-primary-hover"
+          >
+            {saving ? (
+              <>
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                />
+                Saving…
+              </>
+            ) : (
+              "Save changes"
+            )}
+          </Button>
+        </form>
+      </section>
+
+      <section
+        aria-labelledby="account-details-title"
+        className="mt-6 max-w-3xl rounded-sm border border-default bg-surface p-5 sm:p-7"
+      >
+        <h2
+          id="account-details-title"
+          className="font-heading text-h4 font-semibold"
+        >
+          Account details
+        </h2>
+        <p className="mt-2 text-body-sm text-secondary">
+          Email and account type can’t be changed here.
+        </p>
+        <dl className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
             <dt className="text-meta text-secondary">Email</dt>
             <dd className="mt-1 break-words text-body text-foreground">

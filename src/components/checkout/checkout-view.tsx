@@ -235,7 +235,7 @@ export function CheckoutView() {
 
           <aside
             aria-labelledby="checkout-summary-heading"
-            className="h-fit border-l-2 border-action-primary bg-surface p-5 sm:p-6"
+            className="h-fit rounded-sm border-l-2 border-action-primary bg-surface p-5 sm:p-6"
           >
             <h2
               id="checkout-summary-heading"

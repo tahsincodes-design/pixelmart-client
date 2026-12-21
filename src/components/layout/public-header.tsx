@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
-  CircleUserRound,
   LoaderCircle,
   Menu,
   Search,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/layout/logo";
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useAuthSession } from "@/components/providers/auth-provider";
 import { useCart } from "@/components/providers/cart-provider";
@@ -23,7 +23,10 @@ import { signOut } from "@/lib/auth/client";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 
-const NAV_LINKS = [{ href: "/products", label: "Products" }] as const;
+const NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/products", label: "Products" },
+] as const;
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
@@ -69,10 +72,14 @@ export function PublicHeader() {
   const sessionPending = !hydrated || isLoading;
   const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
   const accountName = user?.name.trim() || "Account";
-  const navLinks =
-    user !== null && (user.role === "buyer" || user.role === "seller")
-      ? [...NAV_LINKS, { href: "/orders", label: "Orders" }]
-      : NAV_LINKS;
+  const navLinks = [
+    NAV_LINKS[0],
+    ...(dashboard !== null ? [dashboard] : []),
+    NAV_LINKS[1],
+    ...(user !== null && (user.role === "buyer" || user.role === "seller")
+      ? [{ href: "/orders", label: "Orders" }]
+      : []),
+  ];
   const cartCount = cart?.itemCount ?? 0;
   const showCart = user?.role === "buyer" || user?.role === "seller";
 
@@ -166,7 +173,11 @@ export function PublicHeader() {
                     focusRing,
                   )}
                 >
-                  <CircleUserRound aria-hidden="true" className="size-4 text-secondary" />
+                  <ProfileAvatar
+                    image={user.image}
+                    name={accountName}
+                    className="size-7 text-meta"
+                  />
                   <span className="max-w-32 truncate">{accountName}</span>
                   <ChevronDown
                     aria-hidden="true"
@@ -177,12 +188,6 @@ export function PublicHeader() {
                   <p className="truncate px-3 py-2 text-meta text-secondary">
                     {user.email}
                   </p>
-                  <Link
-                    href={dashboard.href}
-                    className="flex min-h-11 items-center rounded-sm px-3 text-body-sm text-foreground hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
-                  >
-                    {dashboard.label}
-                  </Link>
                   <Link
                     href="/profile"
                     className="flex min-h-11 items-center rounded-sm px-3 text-body-sm text-foreground hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
@@ -282,18 +287,6 @@ export function PublicHeader() {
                 />
               ) : user !== null && dashboard !== null ? (
                 <>
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="h-12 w-full justify-start rounded-sm border-strong bg-raised px-3 text-button text-foreground hover:bg-inset"
-                  >
-                    <Link
-                      href={dashboard.href}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {dashboard.label}
-                    </Link>
-                  </Button>
                   <Button
                     asChild
                     variant="ghost"

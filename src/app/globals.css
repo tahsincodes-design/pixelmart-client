@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/tokens.css";
+@import "../styles/hero.css";
 
 /* Theme class follows the data-theme attribute on <html> (dark is the default). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -416,181 +417,6 @@ html[data-theme-transition] * {
   transition-timing-function: var(--pm-ease-standard);
 }
 
-.pm-home-hero::before {
-  position: absolute;
-  top: 50%;
-  right: -14rem;
-  width: min(64vw, 56rem);
-  aspect-ratio: 1;
-  border: 1px solid var(--pm-border-subtle);
-  border-radius: 50%;
-  content: "";
-  opacity: 0.62;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.pm-hero-kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.pm-hero-kicker::before {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 2px;
-  background: var(--pm-sunset-peach);
-  content: "";
-}
-
-.pm-hero-stage {
-  position: relative;
-  isolation: isolate;
-  width: min(100%, 36rem);
-  margin-inline: auto;
-  perspective: 1100px;
-}
-
-.pm-hero-stage::before,
-.pm-hero-stage::after {
-  position: absolute;
-  z-index: -1;
-  content: "";
-  pointer-events: none;
-}
-
-.pm-hero-stage::before {
-  top: 8%;
-  right: -3%;
-  width: 20%;
-  aspect-ratio: 1;
-  border: 1px solid var(--pm-powder-blue);
-  transform: rotate(45deg);
-}
-
-.pm-hero-stage::after {
-  bottom: 8%;
-  left: -3%;
-  width: 12%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--pm-sunset-peach);
-}
-
-.pm-hero-art {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  width: 100%;
-  aspect-ratio: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.625rem, 2vw, 1.125rem);
-  padding: clamp(1.25rem, 4vw, 2.25rem);
-  border: 1px solid var(--pm-border-default);
-  border-radius: var(--pm-radius-lg);
-  background: var(--pm-bg-surface);
-  box-shadow: 0 1.25rem 3.5rem rgb(23 36 60 / 0.13);
-}
-
-.pm-hero-art::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0.75rem;
-  border: 1px solid var(--pm-border-subtle);
-  border-radius: calc(var(--pm-radius-lg) - 0.5rem);
-  content: "";
-  pointer-events: none;
-}
-
-.pm-hero-tile {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid var(--pm-border-subtle);
-  border-radius: var(--pm-radius-sm);
-  background: var(--pm-bg-raised);
-  box-shadow: 0 0.75rem 1.5rem rgb(23 36 60 / 0.1);
-  text-align: left;
-  transition:
-    transform var(--pm-motion-slow) var(--pm-ease-standard),
-    box-shadow var(--pm-motion-slow) var(--pm-ease-standard),
-    border-color var(--pm-motion-base) var(--pm-ease-standard);
-}
-
-.pm-hero-card-media {
-  display: block;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--pm-bg-inset);
-}
-
-.pm-hero-card-copy {
-  display: block;
-  flex: 0 0 auto;
-  min-height: 5.25rem;
-  padding: 0.625rem 0.75rem 0.75rem;
-  border-top: 1px solid var(--pm-border-subtle);
-}
-
-.pm-hero-loading {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: inherit;
-}
-
-.pm-hero-loading span {
-  background: var(--pm-bg-raised);
-}
-
-.pm-hero-loading span:first-child {
-  grid-area: 1 / 1 / 3 / 2;
-}
-
-.pm-hero-empty {
-  display: flex;
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1.25rem, 5vw, 3rem);
-  border: 1px solid var(--pm-border-subtle);
-  background: var(--pm-bg-raised);
-}
-
-.pm-hero-art--1 .pm-hero-tile-1 {
-  grid-area: 1 / 1 / 3 / 3;
-}
-
-.pm-hero-art--2 .pm-hero-tile-1 {
-  grid-area: 1 / 1 / 3 / 2;
-}
-
-.pm-hero-art--2 .pm-hero-tile-2 {
-  grid-area: 1 / 2 / 3 / 3;
-}
-
-.pm-hero-art--3 .pm-hero-tile-1 {
-  grid-area: 1 / 1 / 3 / 2;
-}
-
-.pm-hero-art--3 .pm-hero-tile-2 {
-  grid-area: 1 / 2 / 2 / 3;
-}
-
-.pm-hero-art--3 .pm-hero-tile-3 {
-  grid-area: 2 / 2 / 3 / 3;
-}
-
 .pm-product-card {
   transform: perspective(1000px);
   transform-origin: center;
@@ -672,10 +498,6 @@ html[data-theme-transition] * {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pm-hero-stage::after {
-    animation: pm-hero-float 5.2s ease-in-out infinite;
-  }
-
   .pm-product-grid > li {
     animation: pm-product-enter 360ms var(--pm-ease-standard) both;
   }
@@ -698,16 +520,6 @@ html[data-theme-transition] * {
 
   .pm-product-grid > li:nth-child(6) {
     animation-delay: 225ms;
-  }
-}
-
-@keyframes pm-hero-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-0.5rem);
   }
 }
 
@@ -737,20 +549,6 @@ html[data-theme-transition] * {
     border-color: var(--pm-border-strong);
     box-shadow: var(--pm-shadow-md);
     transform: perspective(1000px) translateY(-4px) rotateX(1deg);
-  }
-
-  .pm-hero-tile:hover,
-  .pm-hero-tile:focus-visible {
-    transform: translateY(-3px);
-  }
-
-  .pm-hero-card-media img {
-    transition: transform var(--pm-motion-slow) var(--pm-ease-standard);
-  }
-
-  .pm-hero-tile:hover .pm-hero-card-media img,
-  .pm-hero-tile:focus-visible .pm-hero-card-media img {
-    transform: scale(1.04);
   }
 }
 

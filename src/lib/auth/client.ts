@@ -337,6 +337,16 @@ export async function signUp(input: SignUpInput): Promise<AuthUser> {
   return mapUser(data.user);
 }
 
+export async function updateProfile(input: {
+  name: string;
+  image: string | null;
+}): Promise<void> {
+  const result = await authClient.updateUser(input);
+  requireData(result);
+  clearAccessToken();
+  announceSessionChange();
+}
+
 export async function signIn(input: SignInInput): Promise<AuthUser> {
   const result = await authClient.signIn.email(input);
   const data = requireData(result);

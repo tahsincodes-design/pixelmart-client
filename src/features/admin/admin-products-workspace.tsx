@@ -336,7 +336,7 @@ export function AdminProductsWorkspace({
       </header>
 
       <section aria-label="Moderation overview" className="mt-7 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-stretch">
-        <div className="flex items-center gap-4 border border-default bg-surface px-5 py-4">
+        <div className="flex items-center gap-4 rounded-sm border border-default bg-surface px-5 py-4">
           <div className="flex size-11 shrink-0 items-center justify-center border border-warning-border bg-warning-bg text-warning">
             <FileCheck2 aria-hidden="true" className="size-5" />
           </div>
@@ -347,14 +347,14 @@ export function AdminProductsWorkspace({
             </p>
           </div>
         </div>
-        <div className="flex items-center border border-default bg-inset px-5 py-4 text-body-sm text-secondary">
+        <div className="flex items-center rounded-sm border border-default bg-inset px-5 py-4 text-body-sm text-secondary">
           {meta === null
             ? "Loading moderation records"
             : `${meta.total} ${meta.total === 1 ? "record" : "records"} in this view`}
         </div>
       </section>
 
-      <form onSubmit={applyFilters} className="mt-7 border border-default bg-surface p-4 sm:p-5">
+      <form onSubmit={applyFilters} className="mt-7 rounded-sm border border-default bg-surface p-4 sm:p-5">
         <div className="grid gap-4 md:grid-cols-[minmax(15rem,1fr)_14rem_auto] md:items-end">
           <label className="block text-label font-medium">
             Search products

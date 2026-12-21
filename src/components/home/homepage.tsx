@@ -7,13 +7,12 @@ import {
   Check,
   LockKeyhole,
   PackageSearch,
-  Search,
   Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCardSkeleton } from "@/components/catalog/product-card-skeleton";
 import { ProductGrid } from "@/components/catalog/product-grid";
-import { ProductShelf } from "@/components/home/product-shelf";
+import { HeroSection } from "@/components/home/hero-section";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorPanel } from "@/components/feedback/error-panel";
 import { useAuthSession } from "@/components/providers/auth-provider";
@@ -70,7 +69,7 @@ export function Homepage() {
     let active = true;
 
     getPublicProducts(
-      { sort: "newest", page: 1, limit: 4 },
+      { sort: "newest", page: 1, limit: 6 },
       { signal: controller.signal },
     )
       .then(({ data }) => {
@@ -153,42 +152,17 @@ export function Homepage() {
   const user = hydrated ? session?.user ?? null : null;
   return (
     <main id="main-content">
-      <section className="pm-home-hero relative isolate overflow-hidden border-b border-default bg-canvas">
-        <div className="container-page grid min-h-[32rem] items-center gap-8 py-hero-pt pb-hero-pb lg:min-h-[38rem] lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:gap-16">
-          <div className="relative z-10 max-w-3xl">
-            <p className="pm-hero-kicker mb-5 text-label text-secondary">
-              Digital work, made by independent creators
-            </p>
-            <h1 className="max-w-[13ch] font-heading text-display-xl font-bold tracking-[-0.045em]">
-              Good ideas start with the right tools.
-            </h1>
-            <p className="mt-6 max-w-measure-deck text-lead text-secondary">
-              Find digital work worth keeping. Check the details, buy securely,
-              and return to your downloads whenever you need them.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild className={buttonPrimary}>
-                <Link href="/products">
-                  <Search aria-hidden="true" className="size-4" />
-                  Search products
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className={buttonSecondary}>
-                <Link href="/products?sort=newest">Browse latest</Link>
-              </Button>
-            </div>
-          </div>
-
-          <ProductShelf
-            status={products.status}
-            products={products.status === "success" ? products.products : []}
-          />
-        </div>
-      </section>
+      <HeroSection
+        products={products.status === "success" ? products.products : []}
+        categories={categories.status === "success" ? categories.categories : []}
+        productsStatus={products.status}
+        categoriesStatus={categories.status}
+      />
 
       <section
+        id="catalog"
         aria-labelledby="recent-products-heading"
-        className="container-page py-section"
+        className="container-page scroll-mt-20 py-section"
       >
         <div className="mb-section-head flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -270,7 +244,7 @@ export function Homepage() {
                 <li
                   key={index}
                   aria-hidden="true"
-                  className="pm-skeleton h-24 border border-default bg-canvas"
+                  className="pm-skeleton h-24 rounded-sm border border-default bg-canvas"
                 />
               ))}
             </ul>
@@ -290,7 +264,7 @@ export function Homepage() {
                 <li key={category.id}>
                   <Link
                     href={getCategoryCatalogHref(category.slug)}
-                    className="group flex min-h-24 items-center justify-between gap-5 border border-default bg-canvas px-5 py-4 transition-colors duration-(--pm-motion-fast) hover:border-strong hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    className="group flex min-h-24 items-center justify-between gap-5 rounded-sm border border-default bg-canvas px-5 py-4 transition-colors duration-(--pm-motion-fast) hover:border-strong hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                     <span className="min-w-0">
                       <span className="block font-heading text-h4 font-semibold text-foreground">
@@ -315,7 +289,7 @@ export function Homepage() {
       </section>
 
       <section className="container-page py-section">
-        <div className="grid gap-10 border border-default bg-surface p-6 sm:p-8 lg:grid-cols-2 lg:gap-16 lg:p-12">
+        <div className="grid gap-10 rounded-sm border border-default bg-surface p-6 sm:p-8 lg:grid-cols-2 lg:gap-16 lg:p-12">
           <div>
             <div className="flex size-11 items-center justify-center border border-default bg-raised text-secondary">
               <Store aria-hidden="true" className="size-5" />

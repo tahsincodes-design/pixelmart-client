@@ -15,7 +15,7 @@ export function ProductCard({ product }: ProductCardProps) {
     product.seller.storeName.trim() || "Independent seller";
 
   return (
-    <article className="pm-product-card group relative flex h-full flex-col overflow-hidden rounded-md border border-default bg-surface transition-colors duration-(--pm-motion-base) ease-standard hover:border-strong focus-within:border-strong">
+    <article className="pm-product-card group relative flex h-full flex-col overflow-hidden rounded-sm border border-default bg-surface transition-colors duration-(--pm-motion-base) ease-standard hover:border-strong focus-within:border-strong">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-inset">
         <div className="pm-card-media h-full w-full transition-transform duration-(--pm-motion-base) ease-standard">
           <PreviewImage media={product.cover} alt={alt} fit="cover" />
