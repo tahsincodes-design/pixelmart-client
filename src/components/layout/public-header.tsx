@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  useReducedMotion,
+} from "motion/react";
 import {
   ChevronDown,
   LoaderCircle,
@@ -15,13 +21,22 @@ import { toast } from "sonner";
 import { Logo } from "@/components/layout/logo";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ROLE_LINKS } from "@/components/dashboard/dashboard-sidebar";
 import { useAuthSession } from "@/components/providers/auth-provider";
 import { useCart } from "@/components/providers/cart-provider";
 import { Button } from "@/components/ui/button";
 import { ROLE_DASHBOARD } from "@/features/auth/role-links";
+import { HOME_REPLAY_EVENT } from "@/features/home/home-replay";
 import { signOut } from "@/lib/auth/client";
+import { motionEasings, motionTransitions } from "@/styles/motion";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
+
+type HeaderNavLink = {
+  href: string;
+  label: string;
+  subLinks?: { href: string; label: string }[];
+};
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -31,30 +46,78 @@ const NAV_LINKS = [
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
+function isPathActive(pathname: string, href: string): boolean {
+  const path = href.split(/[?#]/, 1)[0] ?? href;
+  return pathname === path || (path !== "/" && pathname.startsWith(`${path}/`));
+}
+
 export function PublicHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { session, isLoading } = useAuthSession();
   const { cart } = useCart();
   const hydrated = useHydrated();
+  const reduceMotion = useReducedMotion() ?? false;
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [dashboardMenuOpen, setDashboardMenuOpen] = useState(false);
+  const [mobileDashboardMenuOpen, setMobileDashboardMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const dashboardTriggerRef = useRef<HTMLAnchorElement>(null);
+  const homeLinkAnimation = useAnimationControls();
 
   useEffect(() => {
     if (!mobileOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        setMobileDashboardMenuOpen(false);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!dashboardMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setDashboardMenuOpen(false);
+      dashboardTriggerRef.current?.focus();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [dashboardMenuOpen]);
+
+  function closeNavigation() {
+    setMobileOpen(false);
+    setDashboardMenuOpen(false);
+    setMobileDashboardMenuOpen(false);
+  }
+
+  function handleHomeClick(event: ReactMouseEvent<HTMLAnchorElement>) {
+    closeNavigation();
+    if (pathname !== "/") return;
+
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    window.dispatchEvent(new Event(HOME_REPLAY_EVENT));
+
+    if (!reduceMotion) {
+      void homeLinkAnimation.start({
+        x: [0, -3, 3, -2, 0],
+        y: [0, 4, -2, 0],
+        rotate: [0, -4, 4, -3, 0],
+        transition: { duration: 0.48, ease: motionEasings.standard },
+      });
+    }
+  }
 
   async function handleSignOut() {
     if (signingOut) return;
     setSigningOut(true);
     try {
       await signOut();
-      setMobileOpen(false);
+      closeNavigation();
       toast.success("You’re signed out.");
       router.refresh();
     } catch (error) {
@@ -72,9 +135,18 @@ export function PublicHeader() {
   const sessionPending = !hydrated || isLoading;
   const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
   const accountName = user?.name.trim() || "Account";
-  const navLinks = [
+  const navLinks: HeaderNavLink[] = [
     NAV_LINKS[0],
-    ...(dashboard !== null ? [dashboard] : []),
+    ...(dashboard !== null && user !== null
+      ? [
+          {
+            ...dashboard,
+            subLinks: ROLE_LINKS[user.role]
+              .filter(({ href }) => href !== dashboard.href)
+              .map(({ href, label }) => ({ href, label })),
+          },
+        ]
+      : []),
     NAV_LINKS[1],
     ...(user !== null && (user.role === "buyer" || user.role === "seller")
       ? [{ href: "/orders", label: "Orders" }]
@@ -90,7 +162,7 @@ export function PublicHeader() {
           <Link
             href="/"
             aria-label="PixelMart home"
-            onClick={() => setMobileOpen(false)}
+            onClick={handleHomeClick}
             className={cn(
               "inline-flex min-h-11 shrink-0 items-center rounded-sm",
               focusRing,
@@ -102,23 +174,131 @@ export function PublicHeader() {
           <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
             {navLinks.map((link) => {
               const active =
-                pathname === link.href || pathname.startsWith(`${link.href}/`);
-              return (
+                isPathActive(pathname, link.href) ||
+                link.subLinks?.some((subLink) =>
+                  isPathActive(pathname, subLink.href),
+                ) === true;
+              const linkClass = cn(
+                "relative inline-flex h-16 items-center rounded-sm text-label transition-colors duration-(--pm-motion-fast) ease-standard after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-[width] after:duration-(--pm-motion-base) after:ease-standard hover:text-foreground",
+                active
+                  ? "text-foreground after:w-full after:bg-action-primary"
+                  : "text-secondary after:w-0 after:bg-transparent",
+                focusRing,
+              );
+
+              if (link.subLinks !== undefined) {
+                return (
+                  <div
+                    key={link.href}
+                    className="relative h-16"
+                    onMouseEnter={() => setDashboardMenuOpen(true)}
+                    onMouseLeave={(event) => {
+                      if (
+                        !event.currentTarget.contains(document.activeElement)
+                      ) {
+                        setDashboardMenuOpen(false);
+                      }
+                    }}
+                    onFocus={() => setDashboardMenuOpen(true)}
+                    onBlur={(event) => {
+                      const nextTarget = event.relatedTarget;
+                      if (
+                        !(nextTarget instanceof Node) ||
+                        !event.currentTarget.contains(nextTarget)
+                      ) {
+                        setDashboardMenuOpen(false);
+                      }
+                    }}
+                  >
+                    <Link
+                      ref={dashboardTriggerRef}
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      aria-expanded={dashboardMenuOpen}
+                      aria-controls="dashboard-desktop-submenu"
+                      onClick={closeNavigation}
+                      className={cn(linkClass, "gap-1.5")}
+                    >
+                      {link.label}
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                          "size-4 text-secondary transition-transform duration-(--pm-motion-fast)",
+                          dashboardMenuOpen && "rotate-180",
+                        )}
+                      />
+                    </Link>
+                    <AnimatePresence>
+                      {dashboardMenuOpen && (
+                        <motion.div
+                          id="dashboard-desktop-submenu"
+                          initial={
+                            reduceMotion ? false : { opacity: 0, y: -8 }
+                          }
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={
+                            reduceMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, y: -6 }
+                          }
+                          transition={
+                            reduceMotion
+                              ? { duration: 0 }
+                              : motionTransitions.fast
+                          }
+                          className="absolute left-0 top-full z-dropdown w-64 pt-2"
+                        >
+                          <div className="rounded-sm border border-default bg-surface p-2 shadow-md">
+                            <nav aria-label={`${link.label} links`}>
+                              {link.subLinks.map((subLink) => (
+                                <Link
+                                  key={subLink.href}
+                                  href={subLink.href}
+                                  aria-current={
+                                    isPathActive(pathname, subLink.href)
+                                      ? "page"
+                                      : undefined
+                                  }
+                                  onClick={closeNavigation}
+                                  className="flex min-h-11 items-center rounded-sm px-3 text-body-sm text-foreground hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
+                                >
+                                  {subLink.label}
+                                </Link>
+                              ))}
+                            </nav>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
+              const item = (
                 <Link
-                  key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "relative inline-flex h-16 items-center rounded-sm text-label transition-colors duration-(--pm-motion-fast) ease-standard after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-[width] after:duration-(--pm-motion-base) after:ease-standard hover:text-foreground",
-                    active
-                      ? "text-foreground after:w-full after:bg-action-primary"
-                      : "text-secondary after:w-0 after:bg-transparent",
-                    focusRing,
-                  )}
+                  onClick={
+                    link.href === "/" ? handleHomeClick : closeNavigation
+                  }
+                  className={linkClass}
                 >
                   {link.label}
                 </Link>
+              );
+
+              return link.href === "/" ? (
+                <motion.div
+                  key={link.href}
+                  animate={homeLinkAnimation}
+                  className="flex h-16 items-center"
+                >
+                  {item}
+                </motion.div>
+              ) : (
+                <div key={link.href} className="flex h-16 items-center">
+                  {item}
+                </div>
               );
             })}
           </nav>
@@ -128,7 +308,7 @@ export function PublicHeader() {
           <Link
             href="/products"
             aria-label="Search products"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeNavigation}
             className={cn(
               "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground sm:px-3",
               focusRing,
@@ -142,7 +322,7 @@ export function PublicHeader() {
               href="/cart"
               aria-current={pathname === "/cart" ? "page" : undefined}
               aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : ""}`}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeNavigation}
               className={cn(
                 "relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground sm:px-3",
                 focusRing,
@@ -184,7 +364,7 @@ export function PublicHeader() {
                     className="size-4 text-secondary transition-transform group-open:rotate-180"
                   />
                 </summary>
-                <div className="pm-dropdown-panel absolute right-0 top-full z-dropdown mt-2 w-64 border border-default bg-surface p-2 shadow-md">
+                <div className="pm-dropdown-panel absolute right-0 top-full z-dropdown mt-2 w-64 rounded-sm border border-default bg-surface p-2 shadow-md">
                   <p className="truncate px-3 py-2 text-meta text-secondary">
                     {user.email}
                   </p>
@@ -235,7 +415,10 @@ export function PublicHeader() {
             aria-expanded={mobileOpen}
             aria-controls="public-mobile-nav"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            onClick={() => setMobileOpen((open) => !open)}
+            onClick={() => {
+              if (mobileOpen) setMobileDashboardMenuOpen(false);
+              setMobileOpen((open) => !open);
+            }}
             className={cn(
               "inline-flex size-11 items-center justify-center rounded-sm text-secondary transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-raised hover:text-foreground lg:hidden",
               focusRing,
@@ -259,23 +442,113 @@ export function PublicHeader() {
           <div className="container-page flex flex-col py-3">
             {navLinks.map((link) => {
               const active =
-                pathname === link.href || pathname.startsWith(`${link.href}/`);
-              return (
+                isPathActive(pathname, link.href) ||
+                link.subLinks?.some((subLink) =>
+                  isPathActive(pathname, subLink.href),
+                ) === true;
+              const linkClass = cn(
+                "flex min-h-12 items-center rounded-sm border-l-2 px-3 text-label transition-colors duration-(--pm-motion-fast) hover:bg-raised",
+                active
+                  ? "border-action-primary bg-raised text-foreground"
+                  : "border-transparent text-secondary",
+                focusRing,
+              );
+
+              if (link.subLinks !== undefined) {
+                return (
+                  <div key={link.href}>
+                    <div className="flex items-center">
+                      <Link
+                        href={link.href}
+                        aria-current={active ? "page" : undefined}
+                        onClick={closeNavigation}
+                        className={cn(linkClass, "min-w-0 flex-1")}
+                      >
+                        {link.label}
+                      </Link>
+                      <button
+                        type="button"
+                        aria-label={`${mobileDashboardMenuOpen ? "Hide" : "Show"} ${link.label} links`}
+                        aria-expanded={mobileDashboardMenuOpen}
+                        aria-controls="dashboard-mobile-submenu"
+                        onClick={() =>
+                          setMobileDashboardMenuOpen((open) => !open)
+                        }
+                        className={cn(
+                          "inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-secondary hover:bg-raised hover:text-foreground",
+                          focusRing,
+                        )}
+                      >
+                        <ChevronDown
+                          aria-hidden="true"
+                          className={cn(
+                            "size-4 transition-transform duration-(--pm-motion-fast)",
+                            mobileDashboardMenuOpen && "rotate-180",
+                          )}
+                        />
+                      </button>
+                    </div>
+                    <motion.div
+                      id="dashboard-mobile-submenu"
+                      initial={false}
+                      animate={
+                        mobileDashboardMenuOpen
+                          ? { height: "auto", opacity: 1 }
+                          : { height: 0, opacity: 0 }
+                      }
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : motionTransitions.fast
+                      }
+                      aria-hidden={!mobileDashboardMenuOpen}
+                      inert={!mobileDashboardMenuOpen}
+                      className="overflow-hidden"
+                    >
+                      <nav
+                        aria-label={`${link.label} links`}
+                        className="ml-3 border-l border-subtle py-1 pl-2"
+                      >
+                        {link.subLinks.map((subLink) => (
+                          <Link
+                            key={subLink.href}
+                            href={subLink.href}
+                            aria-current={
+                              isPathActive(pathname, subLink.href)
+                                ? "page"
+                                : undefined
+                            }
+                            onClick={closeNavigation}
+                            className="flex min-h-11 items-center rounded-sm px-3 text-body-sm text-secondary hover:bg-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
+                          >
+                            {subLink.label}
+                          </Link>
+                        ))}
+                      </nav>
+                    </motion.div>
+                  </div>
+                );
+              }
+
+              const item = (
                 <Link
-                  key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex min-h-12 items-center rounded-sm border-l-2 px-3 text-label transition-colors duration-(--pm-motion-fast) hover:bg-raised",
-                    active
-                      ? "border-action-primary bg-raised text-foreground"
-                      : "border-transparent text-secondary",
-                    focusRing,
-                  )}
+                  onClick={
+                    link.href === "/" ? handleHomeClick : closeNavigation
+                  }
+                  className={linkClass}
                 >
                   {link.label}
                 </Link>
+              );
+
+              return link.href === "/" ? (
+                <motion.div key={link.href} animate={homeLinkAnimation}>
+                  {item}
+                </motion.div>
+              ) : (
+                <div key={link.href}>{item}</div>
               );
             })}
 

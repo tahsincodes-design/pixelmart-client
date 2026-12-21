@@ -33,7 +33,7 @@ type DashboardLink = {
   icon: typeof Home;
 };
 
-const ROLE_LINKS: Record<UserRole, DashboardLink[]> = {
+export const ROLE_LINKS: Record<UserRole, DashboardLink[]> = {
   buyer: [
     { href: "/dashboard/buyer", label: "Overview", icon: Home },
     { href: "/cart", label: "Shopping Cart", icon: ShoppingCart },

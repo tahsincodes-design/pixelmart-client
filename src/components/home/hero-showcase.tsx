@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import {
   motion,
+  useAnimationControls,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -34,8 +35,10 @@ import {
   type HeroTab,
 } from "@/components/home/hero-data";
 import { HeroPreviewArt } from "@/components/home/hero-preview-art";
+import { HOME_REPLAY_EVENT } from "@/features/home/home-replay";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { motionEasings } from "@/styles/motion";
 import type { CategoryPublic } from "@/types/catalog";
 
 type ProductsStatus = "loading" | "error" | "success";
@@ -95,6 +98,7 @@ export function HeroShowcase({
 
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [shuffledIds, setShuffledIds] = useState<string[] | null>(null);
   const [motionPaused, setMotionPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
 
@@ -105,12 +109,22 @@ export function HeroShowcase({
   const activeTab: HeroTab =
     tabs.find((tab) => tab.slug === effectiveCategory) ?? tabs[0]!;
 
+  const orderedCards = useMemo(() => {
+    if (shuffledIds === null) return cards;
+    const order = new Map(shuffledIds.map((id, index) => [id, index]));
+    return [...cards].sort(
+      (left, right) =>
+        (order.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
+        (order.get(right.id) ?? Number.MAX_SAFE_INTEGER),
+    );
+  }, [cards, shuffledIds]);
+
   const filteredCards = useMemo(
     () =>
       effectiveCategory === null
-        ? cards
-        : cards.filter((card) => card.category.slug === effectiveCategory),
-    [cards, effectiveCategory],
+        ? orderedCards
+        : orderedCards.filter((card) => card.category.slug === effectiveCategory),
+    [effectiveCategory, orderedCards],
   );
 
   const count = filteredCards.length;
@@ -125,6 +139,7 @@ export function HeroShowcase({
   const rotateY = useSpring(tiltYValue, { stiffness: 150, damping: 20, mass: 0.6 });
   const dragXValue = useMotionValue(0);
   const dragX = useSpring(dragXValue, { stiffness: 280, damping: 28, mass: 0.5 });
+  const replayAnimation = useAnimationControls();
 
   const dragRef = useRef<{
     pointerId: number;
@@ -141,6 +156,55 @@ export function HeroShowcase({
     tiltYValue.set(0);
     dragXValue.set(0);
   }, [reduceMotion, tiltXValue, tiltYValue, dragXValue]);
+
+  useEffect(() => {
+    function replayShowcase() {
+      tiltXValue.set(0);
+      tiltYValue.set(0);
+      dragXValue.set(0);
+      setActiveCategory(null);
+      const nextOrder = orderedCards.map((card) => card.id);
+      for (let index = nextOrder.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        const current = nextOrder[index];
+        const swap = nextOrder[swapIndex];
+        if (current !== undefined && swap !== undefined) {
+          nextOrder[index] = swap;
+          nextOrder[swapIndex] = current;
+        }
+      }
+      if (
+        nextOrder.length > 1 &&
+        nextOrder.every((id, index) => id === orderedCards[index]?.id)
+      ) {
+        const first = nextOrder[0];
+        const second = nextOrder[1];
+        if (first !== undefined && second !== undefined) {
+          nextOrder[0] = second;
+          nextOrder[1] = first;
+        }
+      }
+      setShuffledIds(nextOrder);
+      setSelectedIndex(0);
+
+      if (!reduceMotion) {
+        void replayAnimation.start({
+          y: [0, 14, -5, 0],
+          transition: { duration: 0.52, ease: motionEasings.standard },
+        });
+      }
+    }
+
+    window.addEventListener(HOME_REPLAY_EVENT, replayShowcase);
+    return () => window.removeEventListener(HOME_REPLAY_EVENT, replayShowcase);
+  }, [
+    orderedCards,
+    dragXValue,
+    reduceMotion,
+    replayAnimation,
+    tiltXValue,
+    tiltYValue,
+  ]);
 
   function resetTilt() {
     tiltXValue.set(0);
@@ -168,6 +232,7 @@ export function HeroShowcase({
     resetTilt();
     setActiveCategory(null);
     setSelectedIndex(0);
+    setShuffledIds(null);
   }
 
   function handleTabKeyDown(
@@ -319,9 +384,10 @@ export function HeroShowcase({
     : "View product";
 
   return (
-    <div
+    <motion.div
       className="pm-showcase"
       data-motion-paused={motionPaused ? "true" : undefined}
+      animate={replayAnimation}
     >
       <h2 id="hero-showcase-heading" className="sr-only">
         Featured products
@@ -529,6 +595,6 @@ export function HeroShowcase({
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
