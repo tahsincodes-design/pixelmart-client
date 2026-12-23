@@ -1,5 +1,8 @@
 import type { PublicProductCard } from "./catalog";
 
+export interface ListingAssistantInput { name: string; category: string; keyFeatures: string[]; description?: string; tone: "professional" | "friendly" | "concise"; }
+export interface ListingAssistantDraft { title: string; description: string; tags: string[]; categorySlug?: string; }
+
 /**
  * CAP-1 shopping assistant contract mirrored from the Express API
  * (`POST /api/v1/ai/catalog-search`). Public product cards only; no private

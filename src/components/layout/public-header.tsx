@@ -311,10 +311,7 @@ export function PublicHeader() {
           <button
             type="button"
             onClick={() => openAssistant()}
-            className={cn(
-              "hidden h-11 items-center gap-2 rounded-sm border border-strong bg-raised px-3 text-label text-foreground transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-inset md:inline-flex",
-              focusRing,
-            )}
+            className={`hidden h-11 items-center gap-2 rounded-sm border border-strong bg-raised px-3 text-label text-foreground transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-inset md:inline-flex ${focusRing}`}
           >
             <Sparkles
               aria-hidden="true"
@@ -464,10 +461,7 @@ export function PublicHeader() {
                 closeNavigation();
                 openAssistant();
               }}
-              className={cn(
-                "mb-3 inline-flex min-h-12 w-full items-center gap-2.5 rounded-sm bg-action-primary px-4 text-button text-action-foreground transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-action-primary-hover active:bg-action-primary-active",
-                focusRing,
-              )}
+              className={`mb-3 inline-flex min-h-12 w-full items-center gap-2.5 rounded-sm bg-action-primary px-4 text-button text-action-foreground transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-action-primary-hover active:bg-action-primary-active ${focusRing}`}
             >
               <Sparkles
                 aria-hidden="true"

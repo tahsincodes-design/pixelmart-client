@@ -17,7 +17,6 @@ import {
   describeAiResultCount,
   getResultCurrency,
 } from "@/features/ai/ai-search";
-import { cn } from "@/lib/utils";
 
 type AssistantResultProps = {
   query: string;
@@ -62,12 +61,11 @@ export function AssistantResult({
       <div role="status" aria-live="polite" className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 text-meta",
+            className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 text-meta ${
               summary.mode === "ai"
                 ? "border-info-border bg-info-bg text-info"
-                : "border-default bg-inset text-secondary",
-            )}
+                : "border-default bg-inset text-secondary"
+            }`}
           >
             {summary.mode === "ai" ? (
               <Sparkles
@@ -120,6 +118,30 @@ export function AssistantResult({
         )}
       </div>
 
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+        <Link
+          href={catalogHref}
+          onClick={onNavigate}
+          className={`${primaryLinkClass} w-full sm:w-auto`}
+        >
+          {isAiApplied ? "Refine in catalog" : "Open in catalog"}
+          <ArrowUpRight
+            aria-hidden="true"
+            className="size-4"
+            strokeWidth={1.75}
+          />
+        </Link>
+        {isAiApplied && (
+          <Link
+            href={buildKeywordSearchHref(query)}
+            onClick={onNavigate}
+            className={secondaryLinkClass}
+          >
+            Run as keyword search
+          </Link>
+        )}
+      </div>
+
       {isEmpty ? (
         <div className="rounded-sm border border-default bg-surface p-5">
           <div className="flex items-start gap-3">
@@ -155,30 +177,6 @@ export function AssistantResult({
           ))}
         </ul>
       )}
-
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
-        <Link
-          href={catalogHref}
-          onClick={onNavigate}
-          className={cn(primaryLinkClass, "w-full sm:w-auto")}
-        >
-          {isAiApplied ? "Refine in catalog" : "Open in catalog"}
-          <ArrowUpRight
-            aria-hidden="true"
-            className="size-4"
-            strokeWidth={1.75}
-          />
-        </Link>
-        {isAiApplied && (
-          <Link
-            href={buildKeywordSearchHref(query)}
-            onClick={onNavigate}
-            className={secondaryLinkClass}
-          >
-            Run as keyword search
-          </Link>
-        )}
-      </div>
     </div>
   );
 }

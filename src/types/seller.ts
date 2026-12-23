@@ -17,6 +17,7 @@ export interface SellerProduct {
   title: string;
   slug: string;
   description: string;
+  tags: string[];
   priceMinor: number;
   currency: string;
   previewMedia: PreviewMedia[];
@@ -45,6 +46,7 @@ export interface SellerProductInput {
   title: string;
   slug: string;
   description: string;
+  tags?: string[];
   priceMinor: number;
   currency?: string;
   categoryId: string;

@@ -40,6 +40,7 @@ function AssistantLoading() {
     <div
       role="status"
       aria-live="polite"
+      aria-busy="true"
       className="rounded-sm border border-default bg-surface p-4"
     >
       <div className="flex items-center gap-2 text-body-sm text-secondary">
@@ -80,7 +81,7 @@ type ExchangeItemProps = {
 
 function ExchangeItem({ exchange, onRetry, onNavigate }: ExchangeItemProps) {
   return (
-    <li className="space-y-3">
+    <li data-exchange-id={exchange.id} className="space-y-3">
       <div className="flex justify-end">
         <div className="max-w-[88%] rounded-sm border border-default bg-raised px-3.5 py-2.5">
           <p className="sr-only">You asked:</p>
@@ -140,11 +141,32 @@ export function ShoppingAssistantDrawer() {
   const normalizedInput = normalizeAiQuery(input);
   const canSubmit = normalizedInput !== "";
 
+  // While a query is loading, follow the newest exchange at the bottom. Once
+  // its result or error arrives, align the top of that exchange so the label,
+  // fallback notice / plan summary and hand-off actions are visible first.
   useEffect(() => {
     if (!open) return;
     const node = bodyRef.current;
     if (node === null) return;
-    node.scrollTop = node.scrollHeight;
+    const latest = exchanges[exchanges.length - 1];
+    if (latest === undefined) {
+      node.scrollTop = 0;
+      return;
+    }
+    if (latest.status === "loading") {
+      node.scrollTop = node.scrollHeight;
+      return;
+    }
+    const target = node.querySelector<HTMLElement>(
+      `[data-exchange-id="${latest.id}"]`,
+    );
+    if (target === null) return;
+    const top =
+      target.getBoundingClientRect().top -
+      node.getBoundingClientRect().top +
+      node.scrollTop -
+      16;
+    node.scrollTop = Math.max(0, top);
   }, [open, exchanges]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -171,7 +193,7 @@ export function ShoppingAssistantDrawer() {
         className="sm:max-w-[480px]"
       >
         <SheetHeader className="pb-4">
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3 pr-8">
             <span
               aria-hidden="true"
               className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-sm border border-info-border bg-info-bg text-info"
@@ -179,8 +201,8 @@ export function ShoppingAssistantDrawer() {
               <Sparkles className="size-5" strokeWidth={1.75} />
             </span>
             <div className="min-w-0">
-              <SheetTitle>Shopping assistant</SheetTitle>
-              <SheetDescription className="mt-1">
+              <SheetTitle className="text-h4">Shopping assistant</SheetTitle>
+              <SheetDescription className="mt-1 text-body-sm">
                 Describe what you’re looking for in plain language. Results
                 come from the PixelMart catalog.
               </SheetDescription>
@@ -247,7 +269,11 @@ export function ShoppingAssistantDrawer() {
             </div>
           ) : (
             <>
-              <ol aria-label="Conversation" className="space-y-6">
+              <ol
+                aria-label="Conversation"
+                aria-busy={isSearching}
+                className="space-y-6"
+              >
                 {exchanges.map((exchange) => (
                   <ExchangeItem
                     key={exchange.id}

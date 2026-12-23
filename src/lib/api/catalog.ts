@@ -60,3 +60,13 @@ export function getPublicProduct(
     signal: options.signal,
   });
 }
+
+/** Related catalog items selected by category and shared product tags. */
+export function getProductRecommendations(
+  slug: string,
+  options: ReadOptions = {},
+): Promise<PublicProductCard[]> {
+  return api.get<PublicProductCard[]>(`/products/${encodeURIComponent(slug)}/recommendations`, {
+    signal: options.signal,
+  });
+}

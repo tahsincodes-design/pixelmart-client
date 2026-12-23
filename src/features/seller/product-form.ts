@@ -39,6 +39,7 @@ export type ProductDraft = {
   title: string;
   slug: string;
   description: string;
+  tags: string;
   priceMinor: string;
   currency: string;
   categoryId: string;
@@ -53,6 +54,7 @@ export function draftFromProduct(product: SellerProduct | null): ProductDraft {
     title: product?.title ?? "",
     slug: product?.slug ?? "",
     description: product?.description ?? "",
+    tags: product?.tags?.join(", ") ?? "",
     priceMinor: product === null ? "" : String(product.priceMinor),
     currency: product?.currency ?? "",
     categoryId: product?.categoryId ?? "",
@@ -191,6 +193,11 @@ export function validateProductDraft(
     errors.releaseNotes = `Release notes must be ${MAX_RELEASE_NOTES_LENGTH.toLocaleString("en-US")} characters or fewer.`;
   }
 
+  const tags = (draft.tags ?? "").split(",").map((tag) => tag.trim()).filter(Boolean);
+  if (tags.length > 10 || tags.some((tag) => tag.length > 30)) {
+    errors.tags = "Use up to 10 tags, each 30 characters or fewer.";
+  }
+
   return errors;
 }
 
@@ -209,6 +216,7 @@ export function toSellerProductInput(draft: ProductDraft): SellerProductInput {
     title: draft.title.trim(),
     slug: draft.slug.trim().toLowerCase(),
     description: draft.description.trim(),
+    tags: (draft.tags ?? "").split(",").map((tag) => tag.trim()).filter(Boolean),
     priceMinor: Number(draft.priceMinor.trim()),
     ...(currency !== "" ? { currency } : {}),
     categoryId: draft.categoryId.trim(),

@@ -9,6 +9,7 @@ import {
   LockKeyhole,
   Plus,
   X,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,8 @@ import {
   type SellerDeliverableUploadResult,
 } from "@/lib/api/seller";
 import { cn } from "@/lib/utils";
+import { generateListingDraft } from "@/lib/api/ai";
+import type { ListingAssistantDraft } from "@/types/ai";
 import type { CategoryPublic } from "@/types/catalog";
 import type { SellerProduct, SellerProductInput } from "@/types/seller";
 import {
@@ -203,6 +206,25 @@ export function ProductEditor({
   const [newCategoryDescription, setNewCategoryDescription] = useState("");
   const [categoryFormError, setCategoryFormError] = useState<string | null>(null);
   const [categorySaving, setCategorySaving] = useState(false);
+  const [aiFeatures, setAiFeatures] = useState("");
+  const [aiDraft, setAiDraft] = useState<ListingAssistantDraft | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  async function generateDraft() {
+    if (aiBusy) return;
+    const category = categories.find((item) => item.id === draft.categoryId);
+    const features = aiFeatures.split("\n").map((item) => item.trim()).filter(Boolean);
+    if (!draft.title.trim() || category === undefined || features.length === 0) {
+      setAiError("Enter a product name, choose a category, and add at least one key feature.");
+      return;
+    }
+    setAiBusy(true); setAiError(null); setAiDraft(null);
+    try {
+      setAiDraft(await generateListingDraft({ name: draft.title, category: category.name, keyFeatures: features, ...(draft.description.trim() ? { description: draft.description } : {}), tone: "professional" }));
+    } catch (error) { setAiError(apiErrorMessage(error)); }
+    finally { setAiBusy(false); }
+  }
 
   function closeCategoryForm() {
     if (categorySaving) return;
@@ -584,6 +606,32 @@ export function ProductEditor({
                 id="product-description-error"
                 message={fieldErrors.description}
               />
+            </div>
+
+            <section className="sm:col-span-2 rounded-sm border border-subtle bg-inset p-4" aria-label="AI listing assistant">
+              <div className="flex items-center gap-2 text-body-sm font-semibold"><Sparkles size={16} /> AI listing assistant</div>
+              <p className="mt-1 text-meta text-secondary">Generate editable listing copy from the product details. Nothing is saved until you save the form.</p>
+              <label htmlFor="listing-ai-features" className={`${fieldClassName()} mt-3`}>Key features, one per line</label>
+              <textarea id="listing-ai-features" className={`${textareaClassName} min-h-20`} value={aiFeatures} onChange={(event) => setAiFeatures(event.target.value)} />
+              <Button type="button" variant="outline" className="mt-3" disabled={aiBusy} onClick={() => void generateDraft()}>
+                {aiBusy ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {aiBusy ? "Generating…" : aiDraft ? "Retry generation" : "Generate draft"}
+              </Button>
+              {aiError && <p role="alert" className="mt-2 text-body-sm text-danger">{aiError}</p>}
+              {aiDraft && <div className="mt-3 rounded-sm border border-subtle bg-surface p-3 text-body-sm">
+                <p className="font-medium">{aiDraft.title}</p><p className="mt-1 whitespace-pre-wrap text-secondary">{aiDraft.description}</p>
+                <p className="mt-2 text-meta text-secondary">Tags: {aiDraft.tags.join(", ")}</p>
+                <Button type="button" className="mt-3" onClick={() => {
+                  change("title", aiDraft.title); change("description", aiDraft.description); change("tags", aiDraft.tags.join(", "));
+                  const suggested = categories.find((item) => item.slug === aiDraft.categorySlug);
+                  if (suggested) change("categoryId", suggested.id);
+                }}>Apply draft to form</Button>
+              </div>}
+            </section>
+
+            <div className="sm:col-span-2">
+              <label htmlFor="product-tags" className={fieldClassName()}>Tags</label>
+              <Input id="product-tags" className="mt-2" value={draft.tags} onChange={(event) => change("tags", event.target.value)} placeholder="Separate tags with commas" />
+              <span className="mt-1 block text-meta text-secondary">Use up to 10 tags, separated by commas.</span>
             </div>
 
             <div>

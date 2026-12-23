@@ -1,5 +1,6 @@
 import { parseCatalogSearchResponse } from "@/features/ai/ai-search";
 import type { CatalogSearchResponse } from "@/types/ai";
+import type { ListingAssistantDraft, ListingAssistantInput } from "@/types/ai";
 import { api } from "./client";
 
 export interface SearchCatalogWithAiInput {
@@ -30,4 +31,9 @@ export async function searchCatalogWithAi(
     },
   );
   return parseCatalogSearchResponse(envelope);
+}
+
+export async function generateListingDraft(input: ListingAssistantInput, options: AiRequestOptions = {}): Promise<ListingAssistantDraft> {
+  const envelope = await api.postWithMeta<ListingAssistantDraft, unknown>("/ai/listing-assistant", { body: input, signal: options.signal });
+  return envelope.data;
 }

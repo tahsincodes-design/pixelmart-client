@@ -12,6 +12,7 @@ import { useAuthSession } from "@/components/providers/auth-provider";
 import { ErrorPanel } from "@/components/feedback/error-panel";
 import { ProductDetailSkeleton } from "@/components/feedback/catalog-skeletons";
 import { ProductGallery } from "@/components/product/product-gallery";
+import { ProductRecommendations } from "@/components/product/product-recommendations";
 import { ProductNotFound } from "@/components/product/product-not-found";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Button } from "@/components/ui/button";
@@ -427,6 +428,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
           </div>
         </aside>
       </div>
+      <ProductRecommendations key={product.slug} slug={product.slug} />
     </main>
   );
 }
