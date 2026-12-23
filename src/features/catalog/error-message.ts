@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api/errors";
 
 export interface ApiErrorInfo {
   message: string;

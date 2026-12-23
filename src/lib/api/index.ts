@@ -21,6 +21,11 @@ export {
   getPublicProducts,
 } from "./catalog";
 export {
+  searchCatalogWithAi,
+  type AiRequestOptions,
+  type SearchCatalogWithAiInput,
+} from "./ai";
+export {
   archiveSellerProduct,
   createSellerCategory,
   createSellerProduct,

@@ -15,6 +15,7 @@ import {
 import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { SearchForm } from "@/components/catalog/search-form";
+import { useShoppingAssistant } from "@/components/providers/shopping-assistant-provider";
 import { SortSelect } from "@/components/catalog/sort-select";
 import { CatalogResultsSkeleton } from "@/components/feedback/catalog-skeletons";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -75,6 +76,8 @@ export function CatalogView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const mobileFiltersButtonRef = useRef<HTMLButtonElement>(null);
+  const aiEntryHandledRef = useRef(false);
+  const { openAssistant } = useShoppingAssistant();
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [productsReloadToken, setProductsReloadToken] = useState(0);
@@ -90,6 +93,24 @@ export function CatalogView() {
     () => parseCatalogSearchParams(new URLSearchParams(queryString)),
     [queryString],
   );
+
+  // `/products?ai=1` is an entry link only: open the assistant once and strip
+  // the marker so keyword/filter URL state stays untouched afterwards.
+  useEffect(() => {
+    if (searchParams.get("ai") !== "1") {
+      aiEntryHandledRef.current = false;
+      return;
+    }
+    if (aiEntryHandledRef.current) return;
+    aiEntryHandledRef.current = true;
+    openAssistant();
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete("ai");
+    const nextQuery = nextParams.toString();
+    router.replace(nextQuery === "" ? "/products" : `/products?${nextQuery}`, {
+      scroll: false,
+    });
+  }, [openAssistant, router, searchParams]);
   const listParams = useMemo(() => buildCatalogListParams(state), [state]);
   const listKey = useMemo(
     () =>

@@ -492,6 +492,25 @@ export class ApiClient {
     return this.request<T>(path, { ...options, method: "POST" });
   }
 
+  /**
+   * POST while preserving the full success envelope (`{ data, meta }`).
+   * Used by endpoints whose `meta` carries contract fields beyond pagination,
+   * such as `POST /api/v1/ai/catalog-search`.
+   */
+  async postWithMeta<TData, TMeta = unknown>(
+    path: string,
+    options: Omit<ApiRequestOptions, "method"> = {},
+  ): Promise<{ data: TData; meta: TMeta }> {
+    const envelope = await this.requestEnvelope(path, {
+      ...options,
+      method: "POST",
+    });
+    return {
+      data: envelope.data as TData,
+      meta: envelope.meta as TMeta,
+    };
+  }
+
   put<T>(
     path: string,
     options: Omit<ApiRequestOptions, "method"> = {},

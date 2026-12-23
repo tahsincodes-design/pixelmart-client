@@ -3,7 +3,7 @@
 import { useMemo, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, Sparkles } from "lucide-react";
 import { HeroShowcase } from "@/components/home/hero-showcase";
 import { buildHeroCards } from "@/components/home/hero-data";
 import { Button } from "@/components/ui/button";
@@ -85,6 +85,17 @@ export function HeroSection({
                 Start selling
               </Link>
             </Button>
+            <Link
+              href="/products?ai=1"
+              className="inline-flex min-h-12 items-center gap-2 rounded-sm px-2 text-label text-secondary underline-offset-4 transition-colors duration-(--pm-motion-fast) ease-standard hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-1"
+            >
+              <Sparkles
+                aria-hidden="true"
+                className="size-4 text-info"
+                strokeWidth={1.75}
+              />
+              Ask the shopping assistant
+            </Link>
           </div>
 
           <ul className="pm-hero-proof pm-hero-reveal pm-hero-reveal-5">
