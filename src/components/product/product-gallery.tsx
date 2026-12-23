@@ -65,10 +65,12 @@ export function ProductGallery({ title, media }: ProductGalleryProps) {
                 className="group relative block size-full cursor-zoom-in rounded-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
               >
                 <PreviewImage
+                  key={activeMedia.url}
                   media={activeMedia}
                   alt={mainAlt}
                   fit="contain"
                   eager
+                  className="pm-gallery-image"
                 />
                 <span
                   aria-hidden="true"

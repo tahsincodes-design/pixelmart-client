@@ -1,6 +1,5 @@
 const DEFAULT_API_URL = "/api/v1";
 const googleAuthSetting = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED;
-const moderationAssistSetting = process.env.NEXT_PUBLIC_FEATURE_AI_MODERATION_ASSIST;
 
 if (
   googleAuthSetting !== undefined &&
@@ -9,16 +8,6 @@ if (
 ) {
   throw new Error(
     "NEXT_PUBLIC_GOOGLE_AUTH_ENABLED must be either true or false.",
-  );
-}
-
-if (
-  moderationAssistSetting !== undefined &&
-  moderationAssistSetting !== "true" &&
-  moderationAssistSetting !== "false"
-) {
-  throw new Error(
-    "NEXT_PUBLIC_FEATURE_AI_MODERATION_ASSIST must be either true or false.",
   );
 }
 
@@ -60,8 +49,35 @@ function normalizeApiUrl(rawValue: string | undefined): string {
   return parsed.toString().replace(/\/+$/, "");
 }
 
+function normalizeSiteUrl(rawValue: string | undefined): string | undefined {
+  const value = rawValue?.trim() ?? "";
+  if (value === "") return undefined;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error("NEXT_PUBLIC_SITE_URL must be an absolute http(s) origin.");
+  }
+  if (
+    (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+    parsed.username !== "" ||
+    parsed.password !== "" ||
+    (parsed.pathname !== "/" && parsed.pathname !== "") ||
+    parsed.search !== "" ||
+    parsed.hash !== ""
+  ) {
+    throw new Error("NEXT_PUBLIC_SITE_URL must be an absolute http(s) origin.");
+  }
+  return parsed.origin;
+}
+
 export const env = Object.freeze({
   apiUrl: normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL),
+  siteUrl: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   googleAuthEnabled: googleAuthSetting === "true",
-  aiModerationAssistEnabled: moderationAssistSetting === "true",
+  authUrl: (() => {
+    const apiUrl = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL);
+    if (!/^https?:\/\//i.test(apiUrl)) return undefined;
+    return `${new URL(apiUrl).origin}/api/auth`;
+  })(),
 });

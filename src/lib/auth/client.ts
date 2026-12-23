@@ -1,8 +1,9 @@
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { isRecord } from "@/lib/api/errors";
+import { env } from "@/lib/env";
 
-const ACCESS_TOKEN_PATH = "/api/auth/token";
+const ACCESS_TOKEN_PATH = `${env.authUrl ?? "/api/auth"}/token`;
 const ACCESS_TOKEN_TIMEOUT_MS = 15_000;
 const TOKEN_EXPIRY_BUFFER_MS = 30_000;
 
@@ -11,6 +12,7 @@ export const AUTH_SESSION_CHANGE_EVENT = "pixelmart:auth-session-change";
 export type UserRole = "buyer" | "seller" | "admin";
 
 export const authClient = createAuthClient({
+  ...(env.authUrl !== undefined ? { baseURL: env.authUrl } : {}),
   plugins: [
     inferAdditionalFields({
       user: {
@@ -207,7 +209,7 @@ async function requestAccessToken(
   try {
     response = await fetch(ACCESS_TOKEN_PATH, {
       method: "GET",
-      credentials: "same-origin",
+      credentials: env.authUrl === undefined ? "same-origin" : "include",
       cache: "no-store",
       headers: { Accept: "application/json" },
       signal: controller.signal,
@@ -358,9 +360,13 @@ export async function signIn(input: SignInInput): Promise<AuthUser> {
 export async function signInWithGoogle(
   callbackURL?: string,
 ): Promise<void> {
+  const safeCallbackURL =
+    callbackURL === undefined || env.siteUrl === undefined
+      ? callbackURL
+      : new URL(callbackURL, env.siteUrl).toString();
   const result = await authClient.signIn.social({
     provider: "google",
-    ...(callbackURL !== undefined ? { callbackURL } : {}),
+    ...(safeCallbackURL !== undefined ? { callbackURL: safeCallbackURL } : {}),
   });
   if (result.error !== null) throw authError(result.error);
   clearAccessToken();

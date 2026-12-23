@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { env } from "@/lib/env";
 import { analyzeAdminProduct } from "@/lib/api/admin";
 import { PreviewImage } from "@/components/catalog/preview-image";
 import { Button } from "@/components/ui/button";
@@ -70,6 +69,12 @@ type Filters = {
 };
 
 function messageFor(error: unknown): string {
+  if (error instanceof ApiError && error.code === "AI_UNAVAILABLE") {
+    return "AI review is unavailable for this deployment. Check the server AI settings and try again.";
+  }
+  if (error instanceof ApiError && error.code === "NOT_FOUND") {
+    return "AI review is not enabled for this deployment. Ask the deployment administrator to enable it.";
+  }
   return error instanceof Error
     ? error.message
     : "The request could not be completed. Try again.";
@@ -584,9 +589,7 @@ export function AdminProductsWorkspace({
             ) : selectedProduct !== null ? (
               <>
                 <ProductReviewDetails product={selectedProduct} />
-                {env.aiModerationAssistEnabled && (
-                  <ModerationAssistant productId={selectedProduct.id} />
-                )}
+                <ModerationAssistant productId={selectedProduct.id} />
               </>
             ) : null}
           </div>

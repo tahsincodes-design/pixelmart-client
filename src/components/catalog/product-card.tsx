@@ -49,7 +49,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <AddToCartButton
             productId={product.id}
             productTitle={product.title}
-            className="relative z-10 h-10 rounded-sm px-3 text-meta"
+            className="pm-card-action relative z-10 h-10 rounded-sm px-3 text-meta"
           />
         </div>
       </div>

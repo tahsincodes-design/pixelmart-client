@@ -428,6 +428,16 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
           </div>
         </aside>
       </div>
+      {product.tags.length > 0 && (
+        <section aria-labelledby="product-details-heading" className="mt-10 border-t border-subtle pt-8">
+          <h2 id="product-details-heading" className="font-heading text-h3 font-semibold text-foreground">Product details</h2>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Product tags">
+            {product.tags.map((tag) => (
+              <li key={tag} className="rounded-sm border border-default bg-raised px-3 py-1.5 text-body-sm text-secondary">{tag}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       <ProductRecommendations key={product.slug} slug={product.slug} />
     </main>
   );

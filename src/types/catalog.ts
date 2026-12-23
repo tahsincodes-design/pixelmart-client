@@ -33,6 +33,7 @@ export interface PublicProductCard {
 
 export interface PublicProductDetail extends PublicProductCard {
   description: string;
+  tags: string[];
   previewMedia: PreviewMedia[];
   updatedAt: string;
   viewer: { owned: boolean } | null;
