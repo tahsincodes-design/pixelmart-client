@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, LoaderCircle } from "lucide-react";
+import { Check, Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   describeApiError,
@@ -31,14 +31,17 @@ export function ProductDownloadButton({
   available: boolean;
 }) {
   const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const [error, setError] = useState<ApiErrorInfo | null>(null);
 
   async function handleDownload() {
     setError(null);
+    setDownloaded(false);
     setDownloading(true);
     try {
       const result = await downloadProduct(productId);
       saveDownload(result.blob, result.filename);
+      setDownloaded(true);
     } catch (downloadError: unknown) {
       setError(
         describeApiError(
@@ -62,7 +65,9 @@ export function ProductDownloadButton({
         aria-label={
           downloading
             ? `Downloading ${title}`
-            : available
+              : downloaded
+                ? `${title} downloaded`
+                : available
               ? `Download ${title}`
               : `Download unavailable for ${title}`
         }
@@ -74,13 +79,17 @@ export function ProductDownloadButton({
             aria-hidden="true"
             className="size-4 animate-spin motion-reduce:animate-none"
           />
+        ) : downloaded ? (
+          <Check aria-hidden="true" className="pm-download-success size-4 text-success" />
         ) : (
           <Download aria-hidden="true" className="size-4" />
         )}
         <span className="truncate">
           {downloading
             ? "Preparing download…"
-            : available
+              : downloaded
+                ? "Downloaded"
+                : available
               ? "Download"
               : "Download unavailable"}
         </span>

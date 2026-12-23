@@ -434,9 +434,16 @@ html[data-theme-transition] * {
   to { stroke-dashoffset: 0; opacity: 1; }
 }
 
+@keyframes pm-download-arc {
+  0% { opacity: 0; transform: translate(0.35rem, 0.2rem) rotate(-28deg) scale(0.72); }
+  65% { opacity: 1; transform: translate(-0.04rem, -0.06rem) rotate(7deg) scale(1.08); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .pm-gallery-image img { animation: pm-gallery-image-enter 220ms var(--pm-ease-standard) both; }
   .pm-analytics-line { stroke-dasharray: 1200; animation: pm-chart-draw 500ms var(--pm-ease-standard) both; }
+  .pm-download-success { animation: pm-download-arc 280ms var(--pm-ease-standard) both; }
 }
 
 .pm-card-action {
@@ -459,7 +466,13 @@ html[data-theme-transition] * {
 .pm-card-action:active:not(:disabled) {
   background-color: var(--pm-action-primary-active);
   border-color: var(--pm-action-primary-active);
-  transform: translateY(1px);
+  transform: translateY(2px) scale(0.975, 0.94);
+  box-shadow: inset 0 2px 3px rgb(17 19 16 / 0.18);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pm-card-action:active:not(:disabled) { transition-duration: 70ms; }
+  .pm-card-action:focus-visible { transition: outline-offset 120ms var(--pm-ease-standard); }
 }
 
 .pm-card-action:focus-visible {

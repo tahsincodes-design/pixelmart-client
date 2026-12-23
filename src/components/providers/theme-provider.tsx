@@ -34,18 +34,12 @@ function readStoredTheme(): Theme | null {
   }
 }
 
-function getSystemTheme(): Theme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
 function getSnapshot(): Theme {
   const stored = readStoredTheme();
   if (stored) return stored;
 
   const attribute = document.documentElement.getAttribute("data-theme");
-  return isTheme(attribute) ? attribute : getSystemTheme();
+  return isTheme(attribute) ? attribute : DEFAULT_THEME;
 }
 
 function getServerSnapshot(): Theme {
@@ -58,7 +52,7 @@ function applyTheme(theme: Theme) {
     'meta[name="theme-color"]',
   );
   if (themeColor !== null) {
-    themeColor.content = theme === "dark" ? "#151B2E" : "#8DB9FD";
+    themeColor.content = theme === "dark" ? "#111310" : "#F5F0E6";
   }
 }
 
@@ -69,14 +63,14 @@ function subscribe(onStoreChange: () => void): () => void {
 
     const nextTheme: Theme = isTheme(event.newValue)
       ? event.newValue
-      : getSystemTheme();
+      : DEFAULT_THEME;
     applyTheme(nextTheme);
     onStoreChange();
   };
   const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const handleSystemChange = () => {
     if (readStoredTheme() !== null) return;
-    applyTheme(getSystemTheme());
+    applyTheme(DEFAULT_THEME);
     onStoreChange();
   };
 

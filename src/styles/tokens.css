@@ -7,25 +7,25 @@
 
 :root {
   /* Brand anchors */
-  --pm-powder-blue: #8db9fd;
-  --pm-soft-lavender-white: #e9e8f8;
-  --pm-sunset-peach: #f5b69e;
-  --pm-charcoal: #17243c;
-  --pm-silver: #d7dced;
-  --pm-signal: var(--pm-sunset-peach);
+  --pm-powder-blue: #b7f34a;
+  --pm-soft-lavender-white: #f5f0e6;
+  --pm-sunset-peach: #b7f34a;
+  --pm-charcoal: #111310;
+  --pm-silver: #ded9cf;
+  --pm-signal: #b7f34a;
 
   /* Supporting neutrals */
-  --pm-carbon-950: #151b2e;
-  --pm-carbon-900: #202840;
-  --pm-carbon-850: #29334e;
-  --pm-carbon-700: #414d69;
-  --pm-carbon-500: #5c6680;
-  --pm-carbon-400: #66708a;
-  --pm-carbon-350: #8d98b4;
-  --pm-carbon-300: #a9b2c8;
-  --pm-silver-150: #d7dced;
-  --pm-silver-100: #e3e5f3;
-  --pm-paper-50: #e9e8f8;
+  --pm-carbon-950: #111310;
+  --pm-carbon-900: #191b17;
+  --pm-carbon-850: #242720;
+  --pm-carbon-700: #45483f;
+  --pm-carbon-500: #66695f;
+  --pm-carbon-400: #74776d;
+  --pm-carbon-350: #92948b;
+  --pm-carbon-300: #b1b2aa;
+  --pm-silver-150: #ded9cf;
+  --pm-silver-100: #eae5da;
+  --pm-paper-50: #f5f0e6;
   --pm-white: #ffffff;
 
   /* Typography scale: mobile -> desktop */
@@ -133,39 +133,39 @@
   --pm-logo-neutral: var(--pm-text-primary);
 
   /* Surfaces */
-  --pm-bg-canvas: #151b2e;
-  --pm-bg-surface: #202840;
-  --pm-bg-subtle: #1b2439;
-  --pm-bg-raised: #29334e;
-  --pm-bg-inset: #303a55;
-  --pm-bg-lavender: #35354c;
+  --pm-bg-canvas: #111310;
+  --pm-bg-surface: #191b17;
+  --pm-bg-subtle: #151713;
+  --pm-bg-raised: #242720;
+  --pm-bg-inset: #30332b;
+  --pm-bg-lavender: #242720;
 
   /* Text */
-  --pm-text-primary: #f3f4fc;
-  --pm-text-secondary: #cbd2e3;
-  --pm-text-muted: #a9b2c8;
-  --pm-text-disabled: #8d98b4;
-  --pm-text-link: #a9caff;
-  --pm-text-link-hover: #d4e3ff;
+  --pm-text-primary: #f5f0e6;
+  --pm-text-secondary: #d2cec4;
+  --pm-text-muted: #aaa99f;
+  --pm-text-disabled: #85867d;
+  --pm-text-link: #c8f67a;
+  --pm-text-link-hover: #d7f8a0;
 
   /* Borders */
-  --pm-border-subtle: #2a3550;
-  --pm-border-default: #414d69;
-  --pm-border-strong: #74819c;
+  --pm-border-subtle: #292c25;
+  --pm-border-default: #393c34;
+  --pm-border-strong: #686b60;
 
   /* Actions */
-  --pm-action-primary: var(--pm-sunset-peach);
-  --pm-action-primary-hover: #f8c5b2;
-  --pm-action-primary-active: #eaa58a;
-  --pm-action-foreground: #17243c;
+  --pm-action-primary: #b7f34a;
+  --pm-action-primary-hover: #c8f67a;
+  --pm-action-primary-active: #a4dc37;
+  --pm-action-foreground: #111310;
   --pm-action-danger: #d75c58;
   --pm-action-danger-hover: #bd4744;
 
   /* Focus, overlay, selection */
-  --pm-focus-ring: #bed5ff;
-  --pm-overlay: #101629c9;
-  --pm-selection-bg: var(--pm-powder-blue);
-  --pm-selection-fg: #17243c;
+  --pm-focus-ring: #b7f34a;
+  --pm-overlay: #080907d9;
+  --pm-selection-bg: #b7f34a;
+  --pm-selection-fg: #111310;
 
   /* Status: fg / bg / border */
   --pm-success-fg: #5ed68f;
@@ -182,17 +182,17 @@
   --pm-info-border: #2a5480;
 
   /* Chart palette (fixed series order) */
-  --pm-chart-1: #d7dced;
-  --pm-chart-2: #f5b69e;
-  --pm-chart-3: #8db9fd;
+  --pm-chart-1: #f5f0e6;
+  --pm-chart-2: #b7f34a;
+  --pm-chart-3: #c4bcaa;
   --pm-chart-4: #5ed68f;
   --pm-chart-5: #ffc857;
-  --pm-chart-6: #c6b8ee;
-  --pm-chart-grid: #2a3550;
+  --pm-chart-6: #a6bd77;
+  --pm-chart-grid: #292c25;
 
   /* Soft depth for overlays and interactive product plates */
-  --pm-shadow-sm: 0 2px 8px rgb(5 10 24 / 0.18);
-  --pm-shadow-md: 0 20px 56px rgb(5 10 24 / 0.38);
+  --pm-shadow-sm: 0 3px 12px rgb(0 0 0 / 0.2);
+  --pm-shadow-md: 0 18px 48px rgb(0 0 0 / 0.34);
 }
 
 /* Light theme */
@@ -203,39 +203,39 @@
   --pm-logo-neutral: var(--pm-charcoal);
 
   /* Surfaces */
-  --pm-bg-canvas: var(--pm-powder-blue);
-  --pm-bg-surface: var(--pm-soft-lavender-white);
-  --pm-bg-subtle: #f1f0fa;
-  --pm-bg-raised: #f6f5fc;
-  --pm-bg-inset: #dce5f7;
-  --pm-bg-lavender: var(--pm-soft-lavender-white);
+  --pm-bg-canvas: #f5f0e6;
+  --pm-bg-surface: #fbf8f1;
+  --pm-bg-subtle: #eee9de;
+  --pm-bg-raised: #eae5da;
+  --pm-bg-inset: #ded9cf;
+  --pm-bg-lavender: #eee9de;
 
   /* Text */
-  --pm-text-primary: #17243c;
-  --pm-text-secondary: #414c66;
-  --pm-text-muted: #5c6680;
-  --pm-text-disabled: #747d94;
-  --pm-text-link: #315f9e;
-  --pm-text-link-hover: #234779;
+  --pm-text-primary: #111310;
+  --pm-text-secondary: #45483f;
+  --pm-text-muted: #66695f;
+  --pm-text-disabled: #74776d;
+  --pm-text-link: #34451b;
+  --pm-text-link-hover: #202a10;
 
   /* Borders */
-  --pm-border-subtle: #dbdcec;
-  --pm-border-default: #c7cadb;
-  --pm-border-strong: #66708a;
+  --pm-border-subtle: #e5dfd3;
+  --pm-border-default: #d4cec2;
+  --pm-border-strong: #88897e;
 
   /* Actions */
-  --pm-action-primary: var(--pm-sunset-peach);
-  --pm-action-primary-hover: #f8c5b2;
-  --pm-action-primary-active: #eaa58a;
-  --pm-action-foreground: #17243c;
+  --pm-action-primary: #b7f34a;
+  --pm-action-primary-hover: #c8f67a;
+  --pm-action-primary-active: #a4dc37;
+  --pm-action-foreground: #111310;
   --pm-action-danger: #b42318;
   --pm-action-danger-hover: #961a12;
 
   /* Focus, overlay, selection */
-  --pm-focus-ring: #315f9e;
-  --pm-overlay: #17243ca3;
-  --pm-selection-bg: var(--pm-powder-blue);
-  --pm-selection-fg: #17243c;
+  --pm-focus-ring: #668c20;
+  --pm-overlay: #111310a3;
+  --pm-selection-bg: #b7f34a;
+  --pm-selection-fg: #111310;
 
   /* Status: fg / bg / border */
   --pm-success-fg: #0b6b3a;
@@ -252,15 +252,15 @@
   --pm-info-border: #b3d3f5;
 
   /* Chart palette (fixed series order) */
-  --pm-chart-1: #17243c;
-  --pm-chart-2: #c9775e;
-  --pm-chart-3: #315f9e;
+  --pm-chart-1: #111310;
+  --pm-chart-2: #729b26;
+  --pm-chart-3: #696c62;
   --pm-chart-4: #0f7a43;
-  --pm-chart-5: #b36b00;
+  --pm-chart-5: #8a4b00;
   --pm-chart-6: #7058a6;
-  --pm-chart-grid: #dbdcec;
+  --pm-chart-grid: #e5dfd3;
 
   /* Soft depth for overlays and interactive product plates */
-  --pm-shadow-sm: 0 2px 8px rgb(23 36 60 / 0.08);
-  --pm-shadow-md: 0 20px 56px rgb(23 36 60 / 0.16);
+  --pm-shadow-sm: 0 3px 12px rgb(17 19 16 / 0.07);
+  --pm-shadow-md: 0 18px 48px rgb(17 19 16 / 0.13);
 }

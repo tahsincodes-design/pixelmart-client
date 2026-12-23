@@ -8,11 +8,9 @@ type ProductCardProps = {
   product: PublicProductCard;
 };
 
-/** Standard public product card: 4:3 cover, category, title link, seller, price. */
+/** Compact marketplace card; detailed product content lives on the detail page. */
 export function ProductCard({ product }: ProductCardProps) {
   const alt = product.cover?.altText.trim() || `${product.title} preview`;
-  const sellerName =
-    product.seller.storeName.trim() || "Independent seller";
 
   return (
     <article className="pm-product-card group relative flex h-full flex-col overflow-hidden rounded-sm border border-default bg-surface transition-colors duration-(--pm-motion-base) ease-standard hover:border-strong focus-within:border-strong">
@@ -36,10 +34,6 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.title}
           </Link>
         </h3>
-
-        <p className="truncate text-meta text-secondary">
-          by {sellerName}
-        </p>
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
           <p className="font-heading text-price font-semibold tabular-nums text-foreground">
