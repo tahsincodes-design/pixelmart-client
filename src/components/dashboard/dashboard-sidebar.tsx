@@ -47,6 +47,7 @@ export const ROLE_LINKS: Record<UserRole, DashboardLink[]> = {
     { href: "/dashboard/seller#add-product", label: "Add Product", icon: Plus },
     { href: "/dashboard/seller#seller-status", label: "Product Status", icon: BadgeCheck },
     { href: "/dashboard/seller#deliverables", label: "Deliverables", icon: FileLock2 },
+    { href: "/dashboard/seller/subscription", label: "Plan and listings", icon: BadgeCheck },
     { href: "/profile", label: "Profile", icon: UserRound },
   ],
   admin: [

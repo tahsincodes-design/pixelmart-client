@@ -38,6 +38,7 @@ import {
   type SellerProductStatus,
 } from "@/types/seller";
 import { ProductEditor, type SaveProductResult } from "./product-editor";
+import { DashboardAnalytics } from "@/components/dashboard/analytics-charts";
 
 const PAGE_SIZE = 24;
 const STATUS_LABELS: Record<SellerProductStatus, string> = {
@@ -285,6 +286,8 @@ export function SellerProductsWorkspace() {
           Create product
         </Button>
       </div>
+
+      <DashboardAnalytics role="seller" />
 
       <div className="mt-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end">

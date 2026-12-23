@@ -45,6 +45,7 @@ import {
   SELLER_PRODUCT_STATUSES,
   type SellerProductStatus,
 } from "@/types/seller";
+import { DashboardAnalytics } from "@/components/dashboard/analytics-charts";
 
 const PAGE_SIZE = 24;
 const STATUS_LABELS: Record<SellerProductStatus, string> = {
@@ -341,6 +342,8 @@ export function AdminProductsWorkspace({
           </p>
         </div>
       </header>
+
+      <DashboardAnalytics role="admin" />
 
       <section aria-label="Moderation overview" className="mt-7 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-stretch">
         <div className="flex items-center gap-4 rounded-sm border border-default bg-surface px-5 py-4">

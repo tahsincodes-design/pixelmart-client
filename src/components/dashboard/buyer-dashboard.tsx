@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, CircleUserRound, Package, ShoppingCart } from "lucide-react";
+import { DashboardAnalytics } from "@/components/dashboard/analytics-charts";
+import { SellerApplicationPanel } from "@/features/seller/seller-application-panel";
 
 const sections = [
   {
@@ -34,6 +36,9 @@ export function BuyerDashboard() {
           Pick up where you left off with your cart, purchases, and account.
         </p>
       </header>
+
+      <DashboardAnalytics role="buyer" />
+      <SellerApplicationPanel />
 
       <ul className="mt-9 grid gap-4 md:grid-cols-3">
         {sections.map(({ href, title, body, icon: Icon }) => (

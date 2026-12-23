@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ProtectedRoute, ProtectedRouteLoading } from "@/components/auth/protected-route";
 import { AdminProductsWorkspace } from "@/features/admin/admin-products-workspace";
 import { SELLER_PRODUCT_STATUSES } from "@/types/seller";
+import { SellerApplicationsWorkspace } from "@/features/admin/seller-applications-workspace";
 
 type AdminSearchParams = { status?: string | string[] };
 
@@ -27,10 +28,10 @@ async function AdminDashboardContent({
       allowedRoles={["admin"]}
       hasDashboardSidebar
     >
-      <AdminProductsWorkspace
-        key={initialStatus}
-        initialStatus={initialStatus}
-      />
+      <>
+        <SellerApplicationsWorkspace />
+        <AdminProductsWorkspace key={initialStatus} initialStatus={initialStatus} />
+      </>
     </ProtectedRoute>
   );
 }

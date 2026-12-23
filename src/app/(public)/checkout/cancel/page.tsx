@@ -1,17 +1,19 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import {
   CheckoutReturnLoading,
   CheckoutReturnStatus,
 } from "@/components/checkout/checkout-return-status";
 
 type CheckoutReturnPageProps = {
-  searchParams: Promise<{ order_id?: string | string[] }>;
+  searchParams: Promise<{ order_id?: string | string[]; seller_subscription?: string | string[] }>;
 };
 
 async function CheckoutCancelPageContent({
   searchParams,
 }: CheckoutReturnPageProps) {
   const params = await searchParams;
+  if (params.seller_subscription === "1" || (Array.isArray(params.seller_subscription) && params.seller_subscription[0] === "1")) redirect("/dashboard/seller/subscription?checkout=cancelled");
   const value = Array.isArray(params.order_id)
     ? params.order_id[0]
     : params.order_id;
