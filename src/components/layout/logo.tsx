@@ -23,8 +23,8 @@ export function LogoMark({
   ...props
 }: LogoMarkProps) {
   const isMonochrome = variant === "monochrome";
-  const neutralFill = isMonochrome ? "currentColor" : "var(--pm-logo-neutral)";
-  const accentFill = isMonochrome ? "currentColor" : "var(--pm-sunset-peach)";
+  const neutralFill = isMonochrome ? "currentColor" : "var(--foreground)";
+  const accentFill = isMonochrome ? "currentColor" : "var(--accent-blush)";
   const isDecorative = label === undefined;
 
   return (
@@ -94,7 +94,7 @@ export function Logo({
 }: LogoProps) {
   const isMonochrome = tone === "monochrome";
   const markVariant: LogoMarkVariant = isMonochrome ? "monochrome" : "color";
-  const toneClass = isMonochrome ? undefined : "text-foreground";
+  const toneClass = isMonochrome ? undefined : "text-[var(--foreground)]";
 
   if (variant === "icon") {
     return (

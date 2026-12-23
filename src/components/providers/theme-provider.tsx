@@ -52,7 +52,7 @@ function applyTheme(theme: Theme) {
     'meta[name="theme-color"]',
   );
   if (themeColor !== null) {
-    themeColor.content = theme === "dark" ? "#111310" : "#F5F0E6";
+    themeColor.content = theme === "dark" ? "#163021" : "#F8F5F0";
   }
 }
 

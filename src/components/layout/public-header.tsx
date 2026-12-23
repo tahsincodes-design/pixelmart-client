@@ -65,8 +65,16 @@ export function PublicHeader() {
   const [dashboardMenuOpen, setDashboardMenuOpen] = useState(false);
   const [mobileDashboardMenuOpen, setMobileDashboardMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const dashboardTriggerRef = useRef<HTMLAnchorElement>(null);
   const homeLinkAnimation = useAnimationControls();
+
+  useEffect(() => {
+    const updateScrollState = () => setScrolled(window.scrollY > 24);
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -159,8 +167,9 @@ export function PublicHeader() {
   const showCart = user?.role === "buyer" || user?.role === "seller";
 
   return (
-    <header className="sticky top-0 z-header border-b border-default bg-canvas">
-      <div className="container-page flex h-14 items-center justify-between gap-4 lg:h-16">
+    <div className="pointer-events-none sticky top-3 z-50 px-3 sm:px-4">
+    <header className="pointer-events-auto mx-auto max-w-6xl rounded-2xl border border-[var(--border)] bg-[var(--card-glass)] shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl transition-[height,border-radius] duration-200">
+      <div className={cn("flex items-center justify-between gap-3 px-4 transition-[height] duration-200", scrolled ? "h-12" : "h-14")}>
         <div className="flex min-w-0 items-center gap-6 xl:gap-8">
           <Link
             href="/"
@@ -174,7 +183,7 @@ export function PublicHeader() {
             <Logo />
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => {
               const active =
                 isPathActive(pathname, link.href) ||
@@ -182,10 +191,10 @@ export function PublicHeader() {
                   isPathActive(pathname, subLink.href),
                 ) === true;
               const linkClass = cn(
-                "relative inline-flex h-16 items-center rounded-sm text-label transition-colors duration-(--pm-motion-fast) ease-standard after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-[width] after:duration-(--pm-motion-base) after:ease-standard hover:text-foreground",
+                "relative isolate inline-flex h-12 items-center rounded-xl px-3 text-label transition-colors duration-(--pm-motion-fast) ease-standard hover:text-[var(--foreground)]",
                 active
-                  ? "text-foreground after:w-full after:bg-action-primary"
-                  : "text-secondary after:w-0 after:bg-transparent",
+                  ? "text-[var(--foreground-bright)]"
+                  : "text-[var(--accent-blush)]",
                 focusRing,
               );
 
@@ -193,7 +202,7 @@ export function PublicHeader() {
                 return (
                   <div
                     key={link.href}
-                    className="relative h-16"
+                    className="relative h-12"
                     onMouseEnter={() => setDashboardMenuOpen(true)}
                     onMouseLeave={(event) => {
                       if (
@@ -222,7 +231,8 @@ export function PublicHeader() {
                       onClick={closeNavigation}
                       className={cn(linkClass, "gap-1.5")}
                     >
-                      {link.label}
+                      {active && <motion.div layoutId="nav-active-pill" className="absolute inset-1 z-0 rounded-lg border border-[var(--border-gold)] bg-[var(--primary)]" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                      <span className="relative z-10">{link.label}</span>
                       <ChevronDown
                         aria-hidden="true"
                         className={cn(
@@ -286,7 +296,8 @@ export function PublicHeader() {
                   }
                   className={linkClass}
                 >
-                  {link.label}
+                  {active && <motion.div layoutId="nav-active-pill" className="absolute inset-1 z-0 rounded-lg border border-[var(--border-gold)] bg-[var(--primary)]" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                  <span className="relative z-10">{link.label}</span>
                 </Link>
               );
 
@@ -294,12 +305,12 @@ export function PublicHeader() {
                 <motion.div
                   key={link.href}
                   animate={homeLinkAnimation}
-                  className="flex h-16 items-center"
+                  className="flex h-12 items-center"
                 >
                   {item}
                 </motion.div>
               ) : (
-                <div key={link.href} className="flex h-16 items-center">
+                <div key={link.href} className="flex h-12 items-center">
                   {item}
                 </div>
               );
@@ -311,11 +322,11 @@ export function PublicHeader() {
           <button
             type="button"
             onClick={() => openAssistant()}
-            className={`hidden h-11 items-center gap-2 rounded-sm border border-strong bg-raised px-3 text-label text-foreground transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-inset md:inline-flex ${focusRing}`}
+            className={`ask-ai-pill hidden h-9 items-center gap-2 rounded-full px-3 text-label text-[var(--accent-blush)] transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-[var(--card-elevated)] md:inline-flex ${focusRing}`}
           >
             <Sparkles
               aria-hidden="true"
-              className="size-4 text-info"
+              className="size-4 text-[var(--accent-blush)]"
               strokeWidth={1.75}
             />
             <span>Ask AI</span>
@@ -339,14 +350,14 @@ export function PublicHeader() {
               aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : ""}`}
               onClick={closeNavigation}
               className={cn(
-                "relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground sm:px-3",
+                "relative inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-xl px-2 text-[var(--accent-blush)] transition-colors duration-(--pm-motion-fast) hover:bg-[var(--card-elevated)] hover:text-[var(--foreground)] sm:px-3",
                 focusRing,
               )}
             >
               <ShoppingCart aria-hidden="true" className="size-5" strokeWidth={1.75} />
               <span className="hidden text-label sm:inline">Cart</span>
               {user !== null && cartCount > 0 && (
-                <span className="min-w-5 rounded-full bg-action-primary px-1 text-center text-meta font-semibold leading-5 text-action-foreground">
+                <span className="min-w-5 rounded-full border border-[var(--border-gold)] bg-[var(--primary)] px-1 text-center font-mono text-meta font-semibold leading-5 tabular-nums text-[var(--foreground-bright)]">
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
               )}
@@ -364,7 +375,7 @@ export function PublicHeader() {
               <details className="group relative">
                 <summary
                   className={cn(
-                    "flex h-11 cursor-pointer list-none items-center gap-2 rounded-sm px-3 text-label text-foreground transition-colors duration-(--pm-motion-fast) hover:bg-raised [&::-webkit-details-marker]:hidden",
+                    "flex h-9 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-label text-[var(--foreground)] transition-colors duration-(--pm-motion-fast) hover:bg-[var(--card-elevated)] [&::-webkit-details-marker]:hidden",
                     focusRing,
                   )}
                 >
@@ -452,7 +463,7 @@ export function PublicHeader() {
         <nav
           id="public-mobile-nav"
           aria-label="Mobile"
-          className="pm-mobile-navigation border-t border-default bg-surface lg:hidden"
+          className="pm-mobile-navigation mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card-glass)] shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl lg:hidden"
         >
           <div className="container-page flex flex-col py-3">
             <button
@@ -646,5 +657,6 @@ export function PublicHeader() {
         </nav>
       )}
     </header>
+    </div>
   );
 }

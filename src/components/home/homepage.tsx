@@ -162,7 +162,7 @@ export function Homepage() {
       <section
         id="catalog"
         aria-labelledby="recent-products-heading"
-        className="container-page scroll-mt-20 py-section"
+        className="container-page scroll-mt-24 py-section"
       >
         <div className="mb-section-head flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -289,7 +289,7 @@ export function Homepage() {
       </section>
 
       <section className="container-page py-section">
-        <div className="grid gap-10 rounded-sm border border-default bg-surface p-6 sm:p-8 lg:grid-cols-2 lg:gap-16 lg:p-12">
+        <div className="sapphire-card mx-auto grid w-full max-w-6xl gap-6 rounded-2xl p-5 sm:p-6 lg:grid-cols-2 lg:gap-10">
           <div>
             <div className="flex size-11 items-center justify-center border border-default bg-raised text-secondary">
               <Store aria-hidden="true" className="size-5" />
@@ -302,7 +302,7 @@ export function Homepage() {
               as Buyers; selling requires an approved Seller account.
             </p>
             {hydrated && user === null && (
-              <Button asChild className={`mt-6 ${buttonPrimary}`}>
+              <Button asChild className={`burgundy-btn mt-6 ${buttonPrimary}`}>
                 <Link href="/register">
                   Create an account
                   <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -310,7 +310,7 @@ export function Homepage() {
               </Button>
             )}
             {hydrated && user?.role === "seller" && (
-              <Button asChild className={`mt-6 ${buttonPrimary}`}>
+              <Button asChild className={`burgundy-btn mt-6 ${buttonPrimary}`}>
                 <Link href="/dashboard/seller">
                   Open seller dashboard
                   <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -319,7 +319,7 @@ export function Homepage() {
             )}
           </div>
 
-          <div className="grid content-center gap-5 border-t border-default pt-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+          <div className="grid content-center gap-5 border-t border-[var(--accent-blush)]/25 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             <div className="flex items-start gap-4">
               <span className="flex size-9 shrink-0 items-center justify-center border border-default bg-canvas text-secondary">
                 <LockKeyhole aria-hidden="true" className="size-4" />

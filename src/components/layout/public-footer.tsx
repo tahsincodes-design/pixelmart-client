@@ -8,7 +8,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 
 const linkClass = cn(
-  "inline-flex min-h-11 items-center rounded-sm text-body-sm text-secondary underline-offset-4 transition-colors duration-(--pm-motion-fast) ease-standard hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:min-h-0 lg:py-1",
+  "inline-flex min-h-10 items-center rounded-sm text-body-sm text-[var(--accent-blush)] underline-offset-4 transition-colors duration-(--pm-motion-fast) ease-standard hover:text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:min-h-0 lg:py-1",
 );
 
 export function PublicFooter() {
@@ -19,9 +19,10 @@ export function PublicFooter() {
   const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
 
   return (
-    <footer className="border-t border-default bg-canvas">
-      <div className="container-page py-12 lg:py-16">
-        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr] lg:gap-16">
+    <footer className="relative mt-8 overflow-hidden border-t border-[var(--border)] bg-[linear-gradient(180deg,var(--background-deep),var(--popover))]">
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-5 right-[-3%] select-none overflow-hidden whitespace-nowrap font-heading text-[clamp(4rem,14vw,12rem)] font-extrabold leading-none tracking-[-0.07em] text-[var(--foreground)] opacity-[0.04]">PIXELMART</div>
+      <div className="container-page relative z-10 py-10 lg:py-12">
+        <div className="grid gap-7 sm:grid-cols-[1.5fr_1fr_1fr] lg:gap-12">
           <div className="max-w-measure-deck">
             <Logo />
             <p className="mt-4 text-body-sm text-secondary">
@@ -30,7 +31,7 @@ export function PublicFooter() {
           </div>
 
           <nav aria-label="Explore">
-            <h2 className="text-label text-foreground">Explore</h2>
+            <h2 className="text-label text-[var(--foreground)]">Explore</h2>
             <ul className="mt-2 flex flex-col">
               <li>
                 <Link href="/products" className={linkClass}>
@@ -53,7 +54,7 @@ export function PublicFooter() {
           </nav>
 
           <nav aria-label="Account">
-            <h2 className="text-label text-foreground">Account</h2>
+            <h2 className="text-label text-[var(--foreground)]">Account</h2>
             <ul className="mt-2 flex flex-col">
               {sessionPending ? (
                 <li aria-hidden="true">
@@ -97,7 +98,7 @@ export function PublicFooter() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-subtle pt-6 text-meta text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t border-[var(--accent-blush)]/20 pt-5 text-meta text-[var(--muted-foreground)] sm:flex-row sm:items-center sm:justify-between">
           <p>© PixelMart. All rights reserved.</p>
           <p>Prices are shown in the currency listed on each product.</p>
         </div>
