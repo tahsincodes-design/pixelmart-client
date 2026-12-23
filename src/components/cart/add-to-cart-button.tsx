@@ -26,7 +26,7 @@ export function AddToCartButton({
   const role = session?.user.role ?? null;
   const buyIntent = `/cart?buy=${encodeURIComponent(productId)}`;
 
-  if (role === "admin") return null;
+  if (role === "admin" || role === "seller") return null;
 
   if (isLoading) {
     return (

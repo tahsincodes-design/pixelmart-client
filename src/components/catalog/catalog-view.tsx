@@ -16,6 +16,7 @@ import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { SearchForm } from "@/components/catalog/search-form";
 import { useShoppingAssistant } from "@/components/providers/shopping-assistant-provider";
+import { useAuthSession } from "@/components/providers/auth-provider";
 import { SortSelect } from "@/components/catalog/sort-select";
 import { CatalogResultsSkeleton } from "@/components/feedback/catalog-skeletons";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -78,6 +79,7 @@ export function CatalogView() {
   const mobileFiltersButtonRef = useRef<HTMLButtonElement>(null);
   const aiEntryHandledRef = useRef(false);
   const { openAssistant } = useShoppingAssistant();
+  const { user, isLoading: authLoading } = useAuthSession();
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [productsReloadToken, setProductsReloadToken] = useState(0);
@@ -117,16 +119,21 @@ export function CatalogView() {
       JSON.stringify({
         params: listParams,
         reload: productsReloadToken,
+        seller: user?.role === "seller" ? user.id : null,
       }),
-    [listParams, productsReloadToken],
+    [listParams, productsReloadToken, user],
   );
   const categoriesKey = `categories:${categoriesReloadToken}`;
 
   useEffect(() => {
+    if (authLoading) return;
     const controller = new AbortController();
     let active = true;
 
-    getPublicProducts(listParams, { signal: controller.signal })
+    getPublicProducts(listParams, {
+      signal: controller.signal,
+      authenticated: user?.role === "seller",
+    })
       .then(({ data, meta }) => {
         if (!active) return;
         setProductsResult({
@@ -155,7 +162,7 @@ export function CatalogView() {
       active = false;
       controller.abort();
     };
-  }, [listKey, listParams]);
+  }, [authLoading, listKey, listParams, user?.role]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -296,17 +303,17 @@ export function CatalogView() {
   const priceKey = `${state.minPrice ?? ""}|${state.maxPrice ?? ""}`;
 
   return (
-    <main id="main-content" className="container-page py-section-compact">
+    <main id="main-content" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
       <header className="max-w-measure">
-        <h1 className="font-heading text-h1 font-bold text-foreground">
+        <h1 className="font-heading text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
           Browse digital products
         </h1>
-        <p className="mt-4 max-w-measure-deck text-lead text-secondary">
+        <p className="mt-2 max-w-measure-deck text-sm text-[#BA8F84]">
           Approved digital products from independent creators.
         </p>
       </header>
 
-      <div className="mt-8">
+      <div className="mt-5">
         <SearchForm
           key={state.q ?? ""}
           initialQuery={state.q ?? ""}
@@ -314,9 +321,9 @@ export function CatalogView() {
         />
       </div>
 
-      <div className="mt-8 grid items-start gap-gutter lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
-        <aside aria-label="Product filters" className="hidden lg:block">
-          <div className="sticky top-[88px]">
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[235px_minmax(0,1fr)] lg:gap-6">
+        <aside aria-label="Product filters" className="hidden w-full lg:block lg:w-[235px]">
+          <div className="sticky top-20 z-10 rounded-2xl border border-[var(--border)] bg-[#3E1418]/90 p-3.5 text-[var(--accent-blush)] shadow-[0_12px_32px_rgba(4,13,9,0.2)] backdrop-blur-xl">
             <CatalogFiltersRail
               key={priceKey}
               categories={categories}
@@ -336,13 +343,13 @@ export function CatalogView() {
 
         <section aria-label="Products" className="min-w-0">
           <div id="catalog-results-top" className="scroll-mt-24">
-            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative z-20 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card-glass)] p-2 sm:gap-3">
               <Button
                 ref={mobileFiltersButtonRef}
                 type="button"
                 variant="outline"
                 onClick={() => setFiltersOpen(true)}
-                className="h-11 rounded-sm border-strong bg-surface px-4 text-button text-foreground hover:bg-raised lg:hidden"
+                className="h-9 rounded-lg border border-[var(--border-gold)] bg-[var(--card-glass)] px-3 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--card-elevated)] lg:hidden"
               >
                 <SlidersHorizontal aria-hidden="true" className="size-4" />
                 Filters
@@ -368,7 +375,7 @@ export function CatalogView() {
               <p
                 role="status"
                 aria-live="polite"
-                className="order-last w-full text-body-sm text-secondary tabular-nums lg:order-2 lg:ml-auto lg:w-auto"
+                className="order-last w-full font-mono text-xs text-[#D7A89C] tabular-nums lg:order-2 lg:ml-auto lg:w-auto"
               >
                 {statusText}
               </p>

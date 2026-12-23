@@ -1,8 +1,13 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { cn } from "@/lib/utils";
+
+const subscribeToHydration = () => () => {};
+const getHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
 
 type ThemeToggleProps = {
   className?: string;
@@ -10,9 +15,19 @@ type ThemeToggleProps = {
 
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
+  const hasMounted = useSyncExternalStore(
+    subscribeToHydration,
+    getHydrationSnapshot,
+    getServerHydrationSnapshot,
+  );
+
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light theme" : "Switch to dark theme";
-  const Icon = isDark ? Sun : Moon;
+  const label = hasMounted
+    ? isDark
+      ? "Switch to light theme"
+      : "Switch to dark theme"
+    : "Switch to light theme";
+  const Icon = hasMounted && !isDark ? Moon : Sun;
 
   return (
     <button

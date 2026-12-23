@@ -42,7 +42,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const mutationVersion = useRef(0);
   const mutationQueue = useRef<Promise<void>>(Promise.resolve());
   const user = session?.user ?? null;
-  const canShop = user !== null && (user.role === "buyer" || user.role === "seller");
+  const canShop = user?.role === "buyer";
   const cart = canShop && cartOwnerId === user.id ? storedCart : null;
   const error = canShop && errorOwnerId === user.id ? storedError : null;
   const isLoading =

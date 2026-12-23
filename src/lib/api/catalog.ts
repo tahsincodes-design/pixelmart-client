@@ -14,6 +14,7 @@ export { CATALOG_PAGE_SIZE, CATEGORIES_PAGE_SIZE };
 
 type ReadOptions = {
   signal?: AbortSignal;
+  authenticated?: boolean;
 };
 
 type CatalogQuery = Record<string, string | number | undefined>;
@@ -48,6 +49,7 @@ export function getPublicProducts(
   return api.getCollection<PublicProductCard[]>("/products", {
     query: toCatalogQuery(params),
     signal: options.signal,
+    authenticated: options.authenticated,
   });
 }
 
@@ -58,6 +60,7 @@ export function getPublicProduct(
 ): Promise<PublicProductDetail> {
   return api.get<PublicProductDetail>(`/products/${encodeURIComponent(slug)}`, {
     signal: options.signal,
+    authenticated: options.authenticated,
   });
 }
 
@@ -68,5 +71,6 @@ export function getProductRecommendations(
 ): Promise<PublicProductCard[]> {
   return api.get<PublicProductCard[]>(`/products/${encodeURIComponent(slug)}/recommendations`, {
     signal: options.signal,
+    authenticated: options.authenticated,
   });
 }

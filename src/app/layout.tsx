@@ -37,6 +37,9 @@ export const metadata: Metadata = {
   description:
     "PixelMart is an AI-powered, multi-vendor marketplace for digital products.",
   applicationName: "PixelMart",
+  icons: {
+    icon: "/icon.png",
+  },
 };
 
 export const viewport: Viewport = {

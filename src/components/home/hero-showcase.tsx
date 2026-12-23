@@ -97,7 +97,7 @@ export function HeroShowcase({
   const reduceMotion = useReducedMotion() ?? false;
 
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [shuffledIds, setShuffledIds] = useState<string[] | null>(null);
   const [motionPaused, setMotionPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -128,7 +128,20 @@ export function HeroShowcase({
   );
 
   const count = filteredCards.length;
-  const safeIndex = count === 0 ? 0 : Math.min(selectedIndex, count - 1);
+  const preferredVisualIndex = filteredCards.findIndex((card) =>
+    /pulseui|slate horizon/i.test(card.title),
+  );
+  const visualFirstIndex = filteredCards.findIndex((card) => card.cover !== null);
+  const initialIndex = productsStatus === "success"
+    ? preferredVisualIndex >= 0
+      ? preferredVisualIndex
+      : visualFirstIndex > 0
+        ? visualFirstIndex
+        : 0
+    : 0;
+  const safeIndex = count === 0
+    ? 0
+    : Math.min(selectedIndex ?? initialIndex, count - 1);
   const activeCard = count === 0 ? undefined : filteredCards[safeIndex];
   const note = catalogNoteFor(cards, productsStatus);
 
@@ -231,7 +244,7 @@ export function HeroShowcase({
   function resetShowcase() {
     resetTilt();
     setActiveCategory(null);
-    setSelectedIndex(0);
+    setSelectedIndex(null);
     setShuffledIds(null);
   }
 
@@ -316,8 +329,10 @@ export function HeroShowcase({
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    tiltYValue.set(clamp(x * 10, -6, 6));
-    tiltXValue.set(clamp(y * -8, -5, 5));
+    tiltYValue.set(clamp(x * 16, -8, 8));
+    tiltXValue.set(clamp(y * -16, -8, 8));
+    event.currentTarget.style.setProperty("--pointer-x", `${(x + 0.5) * 100}%`);
+    event.currentTarget.style.setProperty("--pointer-y", `${(y + 0.5) * 100}%`);
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
@@ -343,7 +358,7 @@ export function HeroShowcase({
     }
 
     if (event.pointerType !== "mouse") {
-      const now = Date.now();
+      const now = event.timeStamp;
       if (now - lastTapRef.current < DOUBLE_TAP_MS) {
         lastTapRef.current = 0;
         resetTilt();
@@ -413,8 +428,9 @@ export function HeroShowcase({
               onKeyDown={(event) => handleTabKeyDown(event, index)}
               className="pm-showcase-tab"
             >
-              <span>{tab.label}</span>
-              <span className="pm-showcase-tab-count" aria-hidden="true">
+              {selected && <motion.span layoutId="hero-category-pill" className="pm-showcase-tab-active" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+              <span className="relative z-10">{tab.label}</span>
+              <span className="pm-showcase-tab-count relative z-10" aria-hidden="true">
                 {tab.count}
               </span>
             </button>
@@ -494,7 +510,7 @@ export function HeroShowcase({
                           )}
                           <span
                             className={cn(
-                              "pm-showcase-category",
+                              "pm-showcase-category translate-z-[20px]",
                               card.isPreview && "is-preview",
                             )}
                           >
@@ -510,7 +526,7 @@ export function HeroShowcase({
                             <span className="pm-showcase-seller">
                               {card.sellerName}
                             </span>
-                            <span className="pm-showcase-price">
+                            <span className="pm-showcase-price translate-z-[20px]">
                               {formatMoney(card.priceMinor, card.currency)}
                             </span>
                           </span>

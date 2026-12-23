@@ -78,7 +78,7 @@ export function LoginForm() {
     return (
       <AuthShell>
         <div role="status" className="flex items-center gap-3 text-body text-secondary">
-          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
           {hasSession ? "Opening your account…" : "Checking your session…"}
         </div>
       </AuthShell>
@@ -145,7 +145,7 @@ export function LoginForm() {
         </div>
       )}
 
-      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 rounded-xl border border-default bg-surface p-4 sm:p-5">
         <fieldset disabled={busy} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="email" className="text-label text-foreground">
@@ -212,11 +212,11 @@ export function LoginForm() {
           type="submit"
           size="lg"
           disabled={busy}
-          className="h-11 w-full rounded-sm bg-action-primary text-button text-action-foreground hover:bg-action-primary-hover"
+          className="burgundy-btn h-11 w-full rounded-sm text-button"
         >
           {form.formState.isSubmitting ? (
             <>
-              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
               Signing in…
             </>
           ) : (
@@ -242,7 +242,7 @@ export function LoginForm() {
               className="h-11 w-full rounded-sm border-default bg-surface text-button hover:bg-raised"
             >
               {googlePending ? (
-                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
               ) : (
                 <span aria-hidden="true" className="font-heading text-lg font-bold text-[#4285f4]">
                   G

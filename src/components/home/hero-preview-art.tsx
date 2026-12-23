@@ -91,7 +91,7 @@ function TypographyArt() {
         x="66"
         y="186"
         fill={LAVENDER}
-        fontFamily="var(--font-space-grotesk), sans-serif"
+        fontFamily="var(--font-display), sans-serif"
         fontSize="148"
         fontWeight="700"
         letterSpacing="-8"

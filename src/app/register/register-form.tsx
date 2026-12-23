@@ -176,7 +176,7 @@ export function RegisterForm() {
         </div>
       )}
 
-      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 rounded-xl border border-default bg-surface p-4 sm:p-5">
         <fieldset disabled={busy} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="fullName" className="text-label text-foreground">
@@ -272,11 +272,11 @@ export function RegisterForm() {
           type="submit"
           size="lg"
           disabled={busy}
-          className="h-11 w-full rounded-sm bg-action-primary text-button text-action-foreground hover:bg-action-primary-hover"
+          className="burgundy-btn h-11 w-full rounded-sm text-button"
         >
           {form.formState.isSubmitting ? (
             <>
-              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
               Creating account…
             </>
           ) : (
@@ -302,7 +302,7 @@ export function RegisterForm() {
               className="h-11 w-full rounded-sm border-default bg-surface text-button hover:bg-raised"
             >
               {googlePending ? (
-                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
               ) : (
                 <span aria-hidden="true" className="font-heading text-lg font-bold text-[#4285f4]">
                   G

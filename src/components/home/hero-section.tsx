@@ -4,7 +4,7 @@ import { useMemo, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUpRight, Check, Sparkles } from "lucide-react";
-import { HeroShowcase } from "@/components/home/hero-showcase";
+import { Hero3DStack } from "@/components/hero/hero-3d-stack";
 import { buildHeroCards } from "@/components/home/hero-data";
 import { Button } from "@/components/ui/button";
 import { useAuthSession } from "@/components/providers/auth-provider";
@@ -21,9 +21,9 @@ type HeroSectionProps = {
 };
 
 const primaryActionClass =
-  "h-12 w-full rounded-sm bg-action-primary px-5 text-button text-action-foreground hover:bg-action-primary-hover active:bg-action-primary-active sm:w-auto";
+  "hero-primary-action h-10 w-full rounded-xl border border-[var(--border-gold)] bg-[#5C1E22] px-5 text-button text-[#E4CCA0] hover:bg-[#73252B] active:bg-[#48171B] sm:w-auto";
 const secondaryActionClass =
-  "h-12 w-full rounded-sm border border-strong bg-raised px-5 text-button text-foreground hover:bg-inset sm:w-auto";
+  "h-10 w-full rounded-xl border border-[var(--border)] bg-[#102235]/80 px-4 text-button text-[#D4B67B] hover:border-[var(--border-gold)] sm:w-auto";
 
 const proofPoints = [
   "Instant downloads",
@@ -67,19 +67,21 @@ export function HeroSection({
   return (
     <section
       aria-labelledby="hero-heading"
-      className="pm-hero relative isolate border-b border-default bg-canvas"
+      className="pm-hero relative isolate border-b border-[var(--border)] bg-[var(--background)]"
     >
-      <div className="container-page pm-hero-inner">
+      <div className="pm-hero-inner mx-auto max-w-6xl px-4 sm:px-6">
         <div className="pm-hero-copy">
-          <p className="pm-hero-kicker pm-hero-reveal pm-hero-reveal-1 text-label text-secondary">
+          <p className="pm-hero-kicker pm-hero-reveal pm-hero-reveal-1 w-fit rounded-full border border-[var(--border)] bg-[rgba(215,168,156,0.08)] px-3 py-1 text-xs text-[var(--accent-blush)]">
             Digital goods from independent creators
           </p>
 
           <h1
             id="hero-heading"
-            className="pm-hero-title pm-hero-reveal pm-hero-reveal-2"
+            className="pm-hero-title pm-hero-reveal pm-hero-reveal-2 max-w-[15ch] text-[2.1rem] leading-[1.1] tracking-[-0.03em] sm:text-[2.5rem] lg:text-[2.95rem]"
           >
-            Discover and sell digital work worth keeping.
+            <span className="block">Discover and sell</span>
+            <span className="hero-title-shimmer block">digital work</span>
+            <span className="block">worth keeping.</span>
           </h1>
 
           <p className="pm-hero-subtitle pm-hero-reveal pm-hero-reveal-3">
@@ -102,23 +104,23 @@ export function HeroSection({
             </Button>
             <Link
               href="/products?ai=1"
-              className="inline-flex min-h-12 items-center gap-2 rounded-sm px-2 text-label text-secondary underline-offset-4 transition-colors duration-(--pm-motion-fast) ease-standard hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-1"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm text-[var(--accent-blush)] underline-offset-4 transition-colors duration-(--pm-motion-fast) ease-standard hover:text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-1"
             >
               <Sparkles
                 aria-hidden="true"
-                className="size-4 text-info"
+                className="size-4 text-[var(--accent-blush)]"
                 strokeWidth={1.75}
               />
               Ask the shopping assistant
             </Link>
           </div>
 
-          <ul className="pm-hero-proof pm-hero-reveal pm-hero-reveal-5">
+          <ul className="pm-hero-proof pm-hero-reveal pm-hero-reveal-5 mt-5 flex-nowrap">
             {proofPoints.map((point) => (
               <li key={point} className="pm-hero-proof-item">
                 <Check
                   aria-hidden="true"
-                  className="size-3.5 shrink-0 text-foreground"
+                  className="size-3.5 shrink-0 text-[var(--accent-gold)]"
                   strokeWidth={2}
                 />
                 {point}
@@ -128,7 +130,7 @@ export function HeroSection({
         </div>
 
         <div className="pm-hero-showcase pm-hero-reveal pm-hero-reveal-stage">
-          <HeroShowcase
+          <Hero3DStack
             cards={cards}
             categories={categoriesStatus === "success" ? categories : []}
             productsStatus={productsStatus}

@@ -270,18 +270,18 @@ export function SellerProductsWorkspace() {
   );
 
   return (
-    <main id="main-content" className="container-page py-10 sm:py-14">
-      <div className="flex flex-col justify-between gap-6 border-b border-default pb-7 sm:flex-row sm:items-end">
+    <main id="main-content" className="container-page py-8 sm:py-10">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-body-sm text-secondary">Seller workspace</p>
-          <h1 className="mt-2 font-heading text-display-l font-bold tracking-[-0.035em]">
+          <p className="text-xs text-[#BA8F84]">Seller workspace</p>
+          <h1 className="mt-1.5 font-heading text-2xl font-bold tracking-[-0.025em] text-[var(--foreground)] sm:text-3xl">
             Your products
           </h1>
-          <p className="mt-3 max-w-measure-deck text-body text-secondary">
+          <p className="mt-2 max-w-measure-deck text-sm text-[#D7A89C]">
             Keep your listings current, and see what stage each one has reached.
           </p>
         </div>
-        <Button id="add-product" type="button" onClick={openCreate} className="h-11 shrink-0 px-4">
+        <Button id="add-product" type="button" onClick={openCreate} className="h-9 shrink-0 rounded-lg border border-[var(--border-gold)] bg-[#5C1E22] px-3.5 text-xs font-semibold text-[#E4CCA0] hover:bg-[#73252B]">
           <Plus aria-hidden="true" />
           Create product
         </Button>

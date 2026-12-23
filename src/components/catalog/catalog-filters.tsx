@@ -104,8 +104,10 @@ export function CategoryPicker({
             key={optionId}
             htmlFor={optionId}
             className={cn(
-              "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1.5 text-body-sm transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-raised has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring",
-              checked ? "bg-raised text-foreground" : "text-secondary",
+              "flex min-h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors duration-(--pm-motion-fast) ease-standard hover:border-[var(--border-gold)] hover:bg-[var(--primary)]/35 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring sm:text-[13px]",
+              checked
+                ? "border-[var(--border-gold)] bg-[#5C1E22] text-[#E4CCA0]"
+                : "border-transparent text-[var(--accent-blush)]",
             )}
           >
             <input
@@ -120,12 +122,12 @@ export function CategoryPicker({
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-4 shrink-0 items-center justify-center rounded-full border",
-                checked ? "border-action-primary" : "border-strong",
+                "flex size-3.5 shrink-0 items-center justify-center rounded-full border",
+                checked ? "border-[var(--accent-gold)]" : "border-[var(--accent-blush)]/55",
               )}
             >
               {checked && (
-                <span className="size-2 rounded-full bg-action-primary" />
+                <span className="size-1.5 rounded-full bg-[var(--accent-gold)]" />
               )}
             </span>
             <span className="min-w-0 break-words">{option.label}</span>

@@ -170,7 +170,7 @@ export function AssistantResult({
         <>
           <ul
             aria-label="Product results"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-3"
           >
             {result.products.map((product) => (
               <li key={product.id} className="min-w-0">

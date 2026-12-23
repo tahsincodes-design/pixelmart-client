@@ -11,17 +11,19 @@ const SheetClose = SheetPrimitive.Close;
 
 function SheetContent({
   className,
+  overlayClassName,
   children,
   closeLabel = "Close panel",
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   closeLabel?: string;
+  overlayClassName?: string;
 }) {
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay
         data-slot="sheet-overlay"
-        className="fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-100 data-[state=open]:duration-200"
+        className={cn("fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-100 data-[state=open]:duration-200", overlayClassName)}
       />
       <SheetPrimitive.Content
         data-slot="sheet-content"
@@ -33,7 +35,7 @@ function SheetContent({
       >
         {children}
         <SheetPrimitive.Close
-          className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-sm text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          className="assistant-panel-close absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-sm text-secondary transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           aria-label={closeLabel}
         >
           <X aria-hidden="true" className="size-5" strokeWidth={1.75} />

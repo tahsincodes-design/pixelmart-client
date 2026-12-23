@@ -3,12 +3,27 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AudioLines,
   ArrowUpRight,
+  BookOpenText,
+  BriefcaseBusiness,
   Check,
+  Clapperboard,
+  Code2,
+  FileText,
+  GraduationCap,
+  Image,
+  LayoutDashboard,
   LockKeyhole,
+  Palette,
   PackageSearch,
+  Shapes,
+  Sparkles,
   Store,
+  Type,
+  type LucideIcon,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { ProductCardSkeleton } from "@/components/catalog/product-card-skeleton";
 import { ProductGrid } from "@/components/catalog/product-grid";
@@ -29,6 +44,34 @@ type ProductsState =
 type CategoriesState =
   | { status: "success"; categories: CategoryPublic[] }
   | { status: "error"; message: string; reference: string | null };
+
+const FORMAT_LABELS = [
+  "UI KITS",
+  "4K WALLPAPERS",
+  "LO-FI AUDIO",
+  "NOTION SYSTEMS",
+  "ICON SETS",
+  "LEGAL TEMPLATES",
+  "STUDY GUIDES",
+  "3D & GRAPHICS",
+] as const;
+
+function categoryIcon(category: CategoryPublic): LucideIcon {
+  const value = `${category.name} ${category.slug}`.toLowerCase();
+  if (/audio|music|lo-fi|sound/.test(value)) return AudioLines;
+  if (/wallpaper|photo|image|art/.test(value)) return Image;
+  if (/icon|ui graphic|shape/.test(value)) return Shapes;
+  if (/legal|template|notion|document/.test(value)) return FileText;
+  if (/study|guide|book|ebook|course/.test(value)) return BookOpenText;
+  if (/video|film|motion/.test(value)) return Clapperboard;
+  if (/code|software|developer/.test(value)) return Code2;
+  if (/business|marketing|finance/.test(value)) return BriefcaseBusiness;
+  if (/education|learning|school/.test(value)) return GraduationCap;
+  if (/font|type|typography/.test(value)) return Type;
+  if (/dashboard|system|productivity/.test(value)) return LayoutDashboard;
+  if (/design|graphic|creative/.test(value)) return Palette;
+  return Sparkles;
+}
 
 const buttonPrimary =
   "h-12 rounded-sm bg-action-primary px-5 text-button text-action-foreground hover:bg-action-primary-hover active:bg-action-primary-active";
@@ -51,31 +94,33 @@ function ProductSectionSkeleton() {
 }
 
 export function Homepage() {
-  const { session } = useAuthSession();
+  const { session, isLoading: authLoading } = useAuthSession();
   const hydrated = useHydrated();
   const [productsReload, setProductsReload] = useState(0);
   const [categoriesReload, setCategoriesReload] = useState(0);
   const [productsResult, setProductsResult] = useState<{
-    key: number;
+    key: string;
     result: ProductsState;
   } | null>(null);
   const [categoriesResult, setCategoriesResult] = useState<{
     key: number;
     result: CategoriesState;
   } | null>(null);
+  const productRequestKey = `${productsReload}:${session?.user.id ?? "anonymous"}:${session?.user.role ?? "guest"}`;
 
   useEffect(() => {
+    if (authLoading) return;
     const controller = new AbortController();
     let active = true;
 
     getPublicProducts(
       { sort: "newest", page: 1, limit: 6 },
-      { signal: controller.signal },
+      { signal: controller.signal, authenticated: session?.user.role === "seller" },
     )
       .then(({ data }) => {
         if (active) {
           setProductsResult({
-            key: productsReload,
+            key: productRequestKey,
             result: { status: "success", products: data },
           });
         }
@@ -89,7 +134,7 @@ export function Homepage() {
           "We couldn’t load products right now. Try again.",
         );
         setProductsResult({
-          key: productsReload,
+          key: productRequestKey,
           result: {
             status: "error",
             message: info.message,
@@ -102,7 +147,7 @@ export function Homepage() {
       active = false;
       controller.abort();
     };
-  }, [productsReload]);
+  }, [authLoading, productRequestKey, session?.user.role]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -142,7 +187,7 @@ export function Homepage() {
   }, [categoriesReload]);
 
   const products: ProductsState | { status: "loading" } =
-    productsResult?.key === productsReload
+    productsResult?.key === productRequestKey
       ? productsResult.result
       : { status: "loading" };
   const categories: CategoriesState | { status: "loading" } =
@@ -209,26 +254,44 @@ export function Homepage() {
         )}
       </section>
 
+      <div className="format-marquee border-y border-[var(--border)] bg-[#0F2117]/60 py-2.5">
+        <p className="sr-only">Formats: {FORMAT_LABELS.join(", ")}</p>
+        <div aria-hidden="true" className="format-marquee-window">
+          <div className="format-marquee-track">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="format-marquee-group">
+                {FORMAT_LABELS.map((label) => (
+                  <span key={label} className="format-marquee-item">
+                    <span className="format-marquee-dot" />
+                    {label}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <section
         aria-labelledby="categories-heading"
-        className="border-y border-default bg-surface"
+        className="border-b border-[var(--border)] bg-[linear-gradient(180deg,var(--background-deep),var(--background))]"
       >
-        <div className="container-page py-section">
-          <div className="mb-section-head flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2
                 id="categories-heading"
-                className="font-heading text-h2 font-bold"
+                className="font-heading text-2xl font-bold text-[var(--foreground)] sm:text-3xl"
               >
                 Browse by category
               </h2>
-              <p className="mt-3 max-w-measure-deck text-body text-secondary">
+              <p className="mt-1.5 max-w-measure-deck text-sm text-[var(--accent-blush)]">
                 Find work that fits what you’re making.
               </p>
             </div>
             <Link
               href="/products"
-              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-label text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-full border border-[var(--border-gold)] bg-[var(--card-glass)] px-3 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               All categories
               <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -238,13 +301,13 @@ export function Homepage() {
           {categories.status === "loading" ? (
             <ul
               aria-label="Loading categories"
-              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             >
               {Array.from({ length: 6 }, (_, index) => (
                 <li
                   key={index}
                   aria-hidden="true"
-                  className="pm-skeleton h-24 rounded-sm border border-default bg-canvas"
+                  className="pm-skeleton min-h-[104px] rounded-xl border border-[var(--border)] bg-[var(--card)]"
                 />
               ))}
             </ul>
@@ -259,30 +322,46 @@ export function Homepage() {
               No categories are published yet.
             </p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.categories.map((category) => (
-                <li key={category.id}>
-                  <Link
-                    href={getCategoryCatalogHref(category.slug)}
-                    className="group flex min-h-24 items-center justify-between gap-5 rounded-sm border border-default bg-canvas px-5 py-4 transition-colors duration-(--pm-motion-fast) hover:border-strong hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            <ul className="mx-auto grid max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {categories.categories.map((category, index) => {
+                const Icon = categoryIcon(category);
+                return (
+                  <motion.li
+                    key={category.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.36, delay: (index % 8) * 0.035 }}
                   >
-                    <span className="min-w-0">
-                      <span className="block font-heading text-h4 font-semibold text-foreground">
-                        {category.name}
+                    <Link
+                      href={getCategoryCatalogHref(category.slug)}
+                      onMouseMove={(event) => {
+                        const bounds = event.currentTarget.getBoundingClientRect();
+                        event.currentTarget.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+                        event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
+                      }}
+                      className="category-bento-card group relative flex min-h-[104px] items-center gap-3.5 overflow-hidden rounded-xl border border-[rgba(215,168,156,0.16)] bg-[#102235]/90 p-3.5 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-gold)] hover:shadow-[0_12px_28px_rgba(4,13,9,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:p-4"
+                    >
+                      <span aria-hidden="true" className="category-bento-spotlight" />
+                      <span className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-blush)]/20 bg-[var(--primary)]/70 text-[var(--accent-blush)]">
+                        <Icon className="size-4" strokeWidth={1.8} />
                       </span>
-                      {category.description.trim() !== "" && (
-                        <span className="mt-1 line-clamp-2 block text-body-sm text-secondary">
-                          {category.description}
+                      <span className="relative z-10 min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-[#D4B67B]">
+                          {category.name}
                         </span>
-                      )}
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-5 shrink-0 text-secondary transition-transform duration-(--pm-motion-fast) group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
-                    />
-                  </Link>
-                </li>
-              ))}
+                        <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-[#BA8F84]">
+                          {category.description.trim() || `Explore ${category.name.toLowerCase()} from independent creators.`}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="relative z-10 size-4 shrink-0 text-[var(--accent-blush)] transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--foreground)] motion-reduce:transform-none"
+                      />
+                    </Link>
+                  </motion.li>
+                );
+              })}
             </ul>
           )}
         </div>

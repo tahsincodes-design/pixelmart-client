@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Info,
   LoaderCircle,
@@ -41,30 +42,30 @@ function AssistantLoading() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="rounded-sm border border-default bg-surface p-4"
+      className="rounded-2xl border border-[var(--border)] bg-[#102235]/90 p-3"
     >
-      <div className="flex items-center gap-2 text-body-sm text-secondary">
+      <div className="flex items-center gap-2 text-xs text-[var(--accent-blush)]">
         <LoaderCircle
           aria-hidden="true"
-          className="size-4 shrink-0 animate-spin text-info motion-reduce:animate-none"
+          className="size-4 shrink-0 animate-spin text-[var(--accent-gold)] motion-reduce:animate-none"
           strokeWidth={1.75}
         />
         <span>Finding products…</span>
       </div>
       <div
         aria-hidden="true"
-        className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2"
+        className="mt-3 grid grid-cols-1 gap-2"
       >
         {[0, 1].map((index) => (
           <div
             key={index}
-            className="overflow-hidden rounded-sm border border-default bg-surface"
+            className="overflow-hidden rounded-xl border border-[var(--border)] bg-[#102235]/90"
           >
-            <Skeleton className="aspect-[4/3] w-full rounded-none" />
+            <Skeleton className="assistant-skeleton aspect-[16/10] w-full rounded-none" />
             <div className="space-y-2 p-3">
-              <Skeleton className="h-3 w-1/3" />
-              <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="assistant-skeleton h-3 w-1/3" />
+              <Skeleton className="assistant-skeleton h-4 w-5/6" />
+              <Skeleton className="assistant-skeleton h-4 w-1/2" />
             </div>
           </div>
         ))}
@@ -83,9 +84,9 @@ function ExchangeItem({ exchange, onRetry, onNavigate }: ExchangeItemProps) {
   return (
     <li data-exchange-id={exchange.id} className="space-y-3">
       <div className="flex justify-end">
-        <div className="max-w-[88%] rounded-sm border border-default bg-raised px-3.5 py-2.5">
+        <div className="max-w-[88%] rounded-xl border border-[var(--border)] bg-[#162E47]/75 px-3 py-2">
           <p className="sr-only">You asked:</p>
-          <p className="whitespace-pre-line break-words text-body-sm text-foreground">
+          <p className="whitespace-pre-line break-words text-sm text-[var(--foreground-bright)]">
             {exchange.query}
           </p>
         </div>
@@ -94,7 +95,7 @@ function ExchangeItem({ exchange, onRetry, onNavigate }: ExchangeItemProps) {
       <div className="flex items-start gap-2.5">
         <span
           aria-hidden="true"
-          className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-default bg-inset text-secondary"
+          className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-gold)] bg-[#5C1E22] text-[var(--accent-blush)]"
         >
           <Sparkles className="size-4" strokeWidth={1.75} />
         </span>
@@ -190,19 +191,30 @@ export function ShoppingAssistantDrawer() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         closeLabel="Close shopping assistant"
-        className="sm:max-w-[480px]"
+        overlayClassName="assistant-overlay"
+        className="assistant-panel max-w-[min(100vw,400px)] border-l border-[var(--border-gold)] bg-[#0E1E2F]/92 text-[var(--foreground)] shadow-2xl backdrop-blur-2xl sm:max-w-[400px]"
       >
-        <SheetHeader className="pb-4">
+        <AnimatePresence initial={false}>
+          {open && (
+        <motion.div
+          key="shopping-assistant-content"
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 12 }}
+          transition={{ type: "spring", stiffness: 360, damping: 34, mass: 0.7 }}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+        <SheetHeader className="border-b border-[var(--border)] bg-[#0E1E2F]/80 pb-3 pt-4">
           <div className="flex items-start gap-3 pr-8">
             <span
               aria-hidden="true"
-              className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-sm border border-info-border bg-info-bg text-info"
+              className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-gold)] bg-[#5C1E22] text-[var(--accent-blush)] shadow-[0_0_16px_rgba(212,182,123,0.1)]"
             >
               <Sparkles className="size-5" strokeWidth={1.75} />
             </span>
             <div className="min-w-0">
-              <SheetTitle className="text-h4">Shopping assistant</SheetTitle>
-              <SheetDescription className="mt-1 text-body-sm">
+              <SheetTitle className="text-lg text-[var(--foreground)]">Shopping assistant</SheetTitle>
+              <SheetDescription className="mt-1 text-xs leading-relaxed text-[#BA8F84]">
                 Describe what you’re looking for in plain language. Results
                 come from the PixelMart catalog.
               </SheetDescription>
@@ -210,13 +222,13 @@ export function ShoppingAssistantDrawer() {
           </div>
           {exchanges.length > 0 && (
             <div className="mt-1 flex items-center justify-between gap-3">
-              <span className="text-meta text-secondary">
+              <span className="text-[10px] text-[#BA8F84]">
                 This conversation stays on this device.
               </span>
               <button
                 type="button"
                 onClick={handleClear}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-meta text-secondary transition-colors duration-(--pm-motion-fast) ease-standard hover:bg-raised hover:text-foreground ${focusRing}`}
+                className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11px] text-[#BA8F84] transition-colors hover:bg-[#162E47] hover:text-[var(--foreground)] ${focusRing}`}
               >
                 <Trash2
                   aria-hidden="true"
@@ -229,21 +241,21 @@ export function ShoppingAssistantDrawer() {
           )}
         </SheetHeader>
 
-        <SheetBody ref={bodyRef} className="space-y-5">
+        <SheetBody ref={bodyRef} className="space-y-4 bg-[linear-gradient(160deg,rgba(14,30,47,0.96),rgba(15,33,23,0.94))] px-4 py-4 sm:px-5">
           {exchanges.length === 0 ? (
             <div className="space-y-5">
-              <div className="rounded-sm border border-default bg-surface p-5">
-                <div className="flex size-11 items-center justify-center rounded-sm bg-inset text-secondary">
+              <div className="rounded-2xl border border-[var(--border)] bg-[#102235]/85 p-4">
+                <div className="flex size-9 items-center justify-center rounded-xl border border-[var(--border-gold)] bg-[#5C1E22] text-[var(--accent-blush)]">
                   <MessagesSquare
                     aria-hidden="true"
                     className="size-5"
                     strokeWidth={1.75}
                   />
                 </div>
-                <h2 className="mt-4 font-heading text-h4 font-semibold text-foreground">
+                <h2 className="mt-3 font-heading text-lg font-semibold text-[var(--foreground)]">
                   What are you shopping for?
                 </h2>
-                <p className="mt-2 text-body-sm text-secondary">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#BA8F84]">
                   Ask for a kind of product, a budget, or a use case. You’ll get
                   matching products from the marketplace — and if AI search
                   isn’t available, standard keyword results instead.
@@ -255,7 +267,7 @@ export function ShoppingAssistantDrawer() {
                 label="Try asking"
               />
 
-              <p className="flex items-start gap-2 rounded-sm border border-default bg-inset px-3 py-2.5 text-meta text-secondary">
+              <p className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[#102235]/65 px-3 py-2.5 text-[11px] leading-relaxed text-[#BA8F84]">
                 <Info
                   aria-hidden="true"
                   className="mt-0.5 size-4 shrink-0"
@@ -293,12 +305,12 @@ export function ShoppingAssistantDrawer() {
           )}
         </SheetBody>
 
-        <div className="border-t border-default bg-surface px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+        <div className="border-t border-[var(--border-gold)]/45 bg-[#0E1E2F]/95 px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
           <form onSubmit={handleSubmit} className="flex flex-col gap-2">
             <label htmlFor="shopping-assistant-input" className="sr-only">
               Ask the shopping assistant
             </label>
-            <div className="flex items-center gap-2">
+            <div className="assistant-composer flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[#0A1622] p-1.5 transition-colors focus-within:border-[#D4B67B]">
               <Input
                 id="shopping-assistant-input"
                 name="q"
@@ -309,12 +321,12 @@ export function ShoppingAssistantDrawer() {
                 autoComplete="off"
                 enterKeyHint="search"
                 aria-describedby="shopping-assistant-input-hint"
-                className="h-12 rounded-sm border-strong bg-surface text-base text-foreground md:text-base"
+                className="h-9 min-w-0 rounded-xl border-0 bg-transparent text-sm text-[var(--foreground)] shadow-none placeholder:text-[#BA8F84]/75 focus-visible:ring-0 md:text-sm"
               />
               <Button
                 type="submit"
                 disabled={!canSubmit}
-                className="h-12 shrink-0 gap-2 rounded-sm bg-action-primary px-4 text-button text-action-foreground hover:bg-action-primary-hover active:bg-action-primary-active"
+                className="h-9 shrink-0 gap-1.5 rounded-xl border border-[var(--border-gold)] bg-[#5C1E22] px-3 text-xs font-semibold text-[#E4CCA0] hover:bg-[#73252B] active:bg-[#48171B]"
               >
                 <SendHorizontal
                   aria-hidden="true"
@@ -326,13 +338,16 @@ export function ShoppingAssistantDrawer() {
             </div>
             <p
               id="shopping-assistant-input-hint"
-              className="text-meta text-secondary"
+              className="pl-1 font-mono text-[10px] text-[#D7A89C]"
             >
               Press Enter to ask. Up to {AI_QUERY_MAX_LENGTH} characters; chat
               history isn’t saved.
             </p>
           </form>
         </div>
+        </motion.div>
+          )}
+        </AnimatePresence>
       </SheetContent>
     </Sheet>
   );

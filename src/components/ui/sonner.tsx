@@ -26,7 +26,7 @@ const icons = {
   warning: <TriangleAlertIcon className="size-4" aria-hidden="true" />,
   error: <OctagonXIcon className="size-4" aria-hidden="true" />,
   loading: (
-    <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
+    <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
   ),
 };
 

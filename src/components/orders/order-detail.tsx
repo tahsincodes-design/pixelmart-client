@@ -102,7 +102,7 @@ function OrderContents({ order }: { order: OrderView }) {
           </ul>
         </section>
 
-        <aside className="rounded-sm border border-default bg-surface p-5 sm:p-6">
+        <aside className="rounded-xl border border-default bg-surface p-4">
           <div className="flex items-center gap-3">
             <ReceiptText
               aria-hidden="true"

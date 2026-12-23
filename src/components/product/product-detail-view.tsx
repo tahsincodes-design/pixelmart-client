@@ -57,19 +57,20 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
   const { session, isLoading: authLoading } = useAuthSession();
   const hydrated = useHydrated();
   const authPending = !hydrated || authLoading;
+  const role = session?.user.role ?? null;
   const sellerHeadingId = useId();
 
   const slugIsValid = isProductSlug(slug);
   const [reloadToken, setReloadToken] = useState(0);
   const [result, setResult] = useState<DetailResult | null>(null);
-  const requestKey = `${slug}:${reloadToken}`;
+  const requestKey = `${slug}:${reloadToken}:${role ?? "guest"}:${session?.user.id ?? "anonymous"}`;
 
   useEffect(() => {
-    if (!slugIsValid) return;
+    if (!slugIsValid || authLoading) return;
     const controller = new AbortController();
     let active = true;
 
-    getPublicProduct(slug, { signal: controller.signal })
+    getPublicProduct(slug, { signal: controller.signal, authenticated: role === "seller" })
       .then((product) => {
         if (!active) return;
         setResult({ key: requestKey, status: "success", product });
@@ -106,7 +107,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
       active = false;
       controller.abort();
     };
-  }, [requestKey, slug, slugIsValid]);
+  }, [authLoading, requestKey, role, session?.user.id, slug, slugIsValid]);
 
   const current = result !== null && result.key === requestKey ? result : null;
   const loadedProduct = current?.status === "success" ? current.product : null;
@@ -183,7 +184,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
   }
 
   const product = current.product;
-  const role = hydrated ? (session?.user.role ?? null) : null;
+  const activeRole = hydrated ? role : null;
   const owned = product.viewer?.owned === true;
   const sellerName = product.seller.storeName.trim() || "Independent seller";
   const listed = formatDate(product.createdAt);
@@ -191,11 +192,11 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
   const hasDescription = product.description.trim() !== "";
   const categoryHref = `/products?category=${encodeURIComponent(product.category.slug)}`;
   const dashboardHref =
-    role !== null
-      ? ROLE_DASHBOARD[role].href
+    activeRole !== null
+      ? ROLE_DASHBOARD[activeRole].href
       : ROLE_DASHBOARD.buyer.href;
   const buyHref =
-    role === null ? getLoginHref(`/products/${product.slug}`) : "/checkout";
+    activeRole === null ? getLoginHref(`/products/${product.slug}`) : "/checkout";
 
   return (
     <main id="main-content" className="container-page py-8 lg:py-10">
@@ -299,7 +300,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
                   <Link href={dashboardHref}>Open your dashboard</Link>
                 </Button>
               </div>
-            ) : role === "admin" ? (
+            ) : activeRole === "admin" ? (
               <div
                 role="note"
                 className="mt-6 flex items-start gap-2.5 rounded-sm border border-info-border bg-info-bg p-4 text-info"
@@ -310,9 +311,13 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
                   strokeWidth={1.75}
                 />
                 <p className="text-body-sm">
-                  Admin accounts can’t purchase products. Use a buyer or seller
-                  account to buy this product.
+                  Admin accounts can’t purchase products. Use a buyer account
+                  to buy this product.
                 </p>
+              </div>
+            ) : activeRole === "seller" ? (
+              <div role="note" className="mt-6 rounded-sm border border-info-border bg-info-bg p-4 text-info">
+                <p className="text-body-sm">Seller accounts can manage their own listings but can’t purchase products.</p>
               </div>
             ) : (
               <>
@@ -414,7 +419,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
         </section>
 
         <aside aria-labelledby={sellerHeadingId} className="min-w-0 lg:col-span-5">
-          <div className="rounded-sm border border-default bg-surface p-5 sm:p-6">
+          <div className="rounded-xl border border-default bg-surface p-4">
             <h2 className="text-label font-medium text-secondary">Seller</h2>
             <h3
               id={sellerHeadingId}

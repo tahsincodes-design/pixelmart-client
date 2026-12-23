@@ -387,7 +387,7 @@ export function CartView({ buyProductId }: CartViewProps) {
 
           <aside
             aria-labelledby="cart-summary-heading"
-            className="h-fit rounded-sm border-l-2 border-action-primary bg-surface p-5 sm:p-6"
+            className="h-fit rounded-xl border border-default border-l-2 border-l-action-primary bg-surface p-4"
           >
             <h2
               id="cart-summary-heading"
@@ -395,7 +395,7 @@ export function CartView({ buyProductId }: CartViewProps) {
             >
               Summary
             </h2>
-            <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-subtle pt-4">
+            <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-subtle pt-3">
               <span className="text-body-sm text-secondary">
                 Indicative subtotal
               </span>
@@ -408,7 +408,7 @@ export function CartView({ buyProductId }: CartViewProps) {
             </p>
             <Button
               asChild
-              className="mt-6 h-12 w-full rounded-sm bg-action-primary px-4 text-button text-action-foreground hover:bg-action-primary-hover"
+              className="burgundy-btn mt-5 h-10 w-full rounded-lg border border-[var(--border-gold)] px-4 text-sm font-semibold"
             >
               <Link href="/checkout">Continue to checkout</Link>
             </Button>

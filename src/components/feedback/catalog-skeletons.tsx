@@ -6,7 +6,7 @@ export function CatalogResultsSkeleton({ count = 9 }: { count?: number }) {
   return (
     <div aria-hidden="true">
       <Skeleton className="mb-5 h-5 w-44" />
-      <div className="grid grid-cols-1 gap-grid-gap sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: count }, (_, index) => (
           <ProductCardSkeleton key={index} />
         ))}
@@ -21,7 +21,7 @@ export function CatalogPageSkeleton() {
     <main
       id="main-content"
       aria-busy="true"
-      className="container-page py-section-compact"
+      className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-10"
     >
       <p role="status" className="sr-only">
         Loading products…
@@ -32,17 +32,18 @@ export function CatalogPageSkeleton() {
         <Skeleton className="mt-4 h-5 w-full max-w-measure-lead" />
       </div>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Skeleton className="h-12 flex-1" />
-        <Skeleton className="h-12 w-full sm:w-28" />
+      <div className="mt-5 flex gap-2">
+        <Skeleton className="h-11 flex-1 rounded-xl" />
+        <Skeleton className="h-9 w-20 self-center rounded-lg" />
+        <Skeleton className="h-9 w-20 self-center rounded-lg" />
       </div>
 
-      <div className="mt-8 grid gap-gutter lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+      <div className="mt-6 grid gap-5 lg:grid-cols-[235px_minmax(0,1fr)] lg:gap-6">
         <div className="hidden lg:block" aria-hidden="true">
           <Skeleton className="h-5 w-24" />
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 space-y-1">
             {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-10 w-full" />
+              <Skeleton key={index} className="h-8 w-full rounded-lg" />
             ))}
           </div>
           <Skeleton className="mt-8 h-5 w-28" />
@@ -58,7 +59,7 @@ export function CatalogPageSkeleton() {
             <Skeleton className="h-5 w-44" />
             <Skeleton className="h-11 w-40 lg:h-10" />
           </div>
-          <div className="grid grid-cols-1 gap-grid-gap sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 9 }, (_, index) => (
               <ProductCardSkeleton key={index} />
             ))}

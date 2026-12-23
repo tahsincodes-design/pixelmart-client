@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 type LogoMarkVariant = "color" | "monochrome";
@@ -143,21 +144,22 @@ export function Logo({
 
   return (
     <span
-      className={cn("inline-flex items-center gap-[10.5px] sm:gap-3", toneClass, className)}
+      className={cn("inline-flex h-12 w-[104px] shrink-0 items-center justify-center overflow-hidden", toneClass, className)}
+      role="img"
+      aria-label={label ?? WORDMARK}
     >
-      <LogoMark
-        variant={markVariant}
-        className={cn("size-7 sm:size-8", markClassName)}
-      />
-      <span
+      <Image
+        src="/pixelmart-logo.webp"
+        alt=""
+        width={640}
+        height={360}
+        unoptimized
+        draggable={false}
         className={cn(
-          WORDMARK_BASE,
-          "text-lg sm:text-xl",
-          wordmarkClassName,
+          "h-[88px] w-[156px] max-w-none shrink-0 translate-z-0 [backface-visibility:hidden]",
+          markClassName,
         )}
-      >
-        {WORDMARK}
-      </span>
+      />
     </span>
   );
 }

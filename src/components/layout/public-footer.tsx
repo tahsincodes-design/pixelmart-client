@@ -18,8 +18,10 @@ export function PublicFooter() {
   const user = hydrated ? (session?.user ?? null) : null;
   const dashboard = user !== null ? ROLE_DASHBOARD[user.role] : null;
 
+  const canBrowseCatalog = user === null || user.role === "buyer";
+
   return (
-    <footer className="relative mt-8 overflow-hidden border-t border-[var(--border)] bg-[linear-gradient(180deg,var(--background-deep),var(--popover))]">
+    <footer className="relative mt-8 overflow-hidden border-t border-[var(--border)] bg-[#102235]">
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-5 right-[-3%] select-none overflow-hidden whitespace-nowrap font-heading text-[clamp(4rem,14vw,12rem)] font-extrabold leading-none tracking-[-0.07em] text-[var(--foreground)] opacity-[0.04]">PIXELMART</div>
       <div className="container-page relative z-10 py-10 lg:py-12">
         <div className="grid gap-7 sm:grid-cols-[1.5fr_1fr_1fr] lg:gap-12">
@@ -33,17 +35,19 @@ export function PublicFooter() {
           <nav aria-label="Explore">
             <h2 className="text-label text-[var(--foreground)]">Explore</h2>
             <ul className="mt-2 flex flex-col">
-              <li>
-                <Link href="/products" className={linkClass}>
-                  All products
-                </Link>
-              </li>
-              <li>
-                <Link href="/products?sort=newest" className={linkClass}>
-                  Recently added
-                </Link>
-              </li>
-              {(user?.role === "buyer" || user?.role === "seller") && (
+              {canBrowseCatalog && <>
+                <li>
+                  <Link href="/products" className={linkClass}>
+                    All products
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/products?sort=newest" className={linkClass}>
+                    Recently added
+                  </Link>
+                </li>
+              </>}
+              {user?.role === "buyer" && (
                 <li>
                   <Link href="/cart" className={linkClass}>
                     Shopping cart
@@ -72,7 +76,7 @@ export function PublicFooter() {
                       Your profile
                     </Link>
                   </li>
-                  {(user.role === "buyer" || user.role === "seller") && (
+                  {user.role === "buyer" && (
                     <li>
                       <Link href="/orders" className={linkClass}>
                         Your orders

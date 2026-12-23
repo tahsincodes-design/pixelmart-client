@@ -35,7 +35,7 @@ export function SortSelect({ value, onChange, className }: SortSelectProps) {
     <div className={cn("flex min-w-0 items-center gap-2", className)}>
       <label
         htmlFor={id}
-        className="shrink-0 text-body-sm text-secondary"
+        className="shrink-0 text-xs font-medium text-[var(--accent-blush)]"
       >
         Sort
       </label>
@@ -45,7 +45,7 @@ export function SortSelect({ value, onChange, className }: SortSelectProps) {
           if (isCatalogSort(next)) onChange(next);
         }}
       >
-        <SelectTrigger id={id} className="min-w-0 flex-1">
+        <SelectTrigger id={id} className="h-9 min-w-0 flex-1 rounded-lg border-[var(--border)] bg-[var(--card-glass)] text-xs text-[var(--foreground)]">
           <SelectValue placeholder="Sort" />
         </SelectTrigger>
         <SelectContent>

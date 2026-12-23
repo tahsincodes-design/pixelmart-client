@@ -47,7 +47,7 @@ function SelectContent({
         position={position}
         sideOffset={4}
         className={cn(
-          "relative z-dropdown max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[11rem] w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-default bg-raised text-foreground shadow-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-100 data-[state=open]:duration-150",
+          "relative z-[60] max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[11rem] w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-[#F5E6C8]/25 bg-popover text-popover-foreground shadow-2xl backdrop-blur-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-100 data-[state=open]:duration-150",
           className,
         )}
         {...props}

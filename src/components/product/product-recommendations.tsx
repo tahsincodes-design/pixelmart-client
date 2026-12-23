@@ -3,25 +3,28 @@
 import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/catalog/product-card";
 import { ProductCardSkeleton } from "@/components/catalog/product-card-skeleton";
+import { useAuthSession } from "@/components/providers/auth-provider";
 import { getProductRecommendations } from "@/lib/api/catalog";
 import { isApiError } from "@/lib/api/errors";
 import type { PublicProductCard } from "@/types/catalog";
 
 export function ProductRecommendations({ slug }: { slug: string }) {
+  const { user, isLoading } = useAuthSession();
   const [result, setResult] = useState<{ key: string; items?: PublicProductCard[]; failed?: true } | null>(null);
   const [retry, setRetry] = useState(0);
-  const key = `${slug}:${retry}`;
+  const key = `${slug}:${retry}:${user?.role ?? "guest"}:${user?.id ?? "anonymous"}`;
 
   useEffect(() => {
+    if (isLoading) return;
     const controller = new AbortController();
     let active = true;
-    getProductRecommendations(slug, { signal: controller.signal })
+    getProductRecommendations(slug, { signal: controller.signal, authenticated: user?.role === "seller" })
       .then((items) => { if (active) setResult({ key, items }); })
       .catch((error: unknown) => {
         if (active && !(isApiError(error) && error.code === "REQUEST_ABORTED")) setResult({ key, failed: true });
       });
     return () => { active = false; controller.abort(); };
-  }, [key, slug]);
+  }, [isLoading, key, slug, user?.id, user?.role]);
 
   const current = result?.key === key ? result : null;
   const items = current?.items ?? null;

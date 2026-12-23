@@ -2,6 +2,23 @@
 
 Next.js App Router frontend for PixelMart, an AI-powered, multi-vendor digital product marketplace. The client is the presentation layer; Express (`pixelmart-server`) is the single authority for authentication, authorization, pricing, payments and data.
 
+## Features
+
+- Responsive storefront, product discovery, search, filters and product details.
+- Buyer cart, checkout, library and secure download experiences.
+- Seller product publishing and business workspace; admin operations workspace.
+- Email/password and optional Google sign-in, role-aware navigation and account pages.
+- Optional AI shopping assistant and listing support.
+- Emerald, velvet burgundy and midnight default palette with an accessible botanical light theme.
+
+## Frequently asked questions
+
+1. **What does this app sell?** Digital products published by independent sellers.
+2. **Where does product and account data live?** In the Express API and MongoDB; the browser is not the source of truth.
+3. **How do I start locally?** Install dependencies, configure `.env.local`, start the API, then run `npm run dev` here.
+4. **Can visitors use the light theme?** Yes. The theme toggle saves the preference in the browser; first visits use the emerald dark theme.
+5. **How do I run frontend checks?** Use `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
+
 ## Stack
 
 - Next.js 16 (App Router, Turbopack) with React 19
@@ -87,7 +104,7 @@ pixelmart-client/
 - Use the `@/` alias for imports from `src/`.
 - Design tokens live in `src/styles/tokens.css` (`--pm-*` variables) and are bridged to Tailwind/shadcn in `src/app/globals.css`; use semantic utilities (`bg-surface`, `text-secondary`, `border-strong`, etc.) instead of raw hex values.
 - Fonts: Space Grotesk for headings (`font-heading`), Inter for body (`font-sans`), loaded with `next/font`.
-- Dark theme is the default (`<html data-theme="dark">`); `ThemeProvider` switches `data-theme` and persists `pixelmart-theme` in `localStorage` with a pre-paint inline script.
+- Emerald, velvet burgundy and midnight dark theme is the default (`<html data-theme="dark">`); `ThemeProvider` switches `data-theme` and persists `pixelmart-theme-v2` in `localStorage` with a pre-paint inline script.
 - Respect reduced motion: `AppProviders` sets `MotionConfig reducedMotion="user"` and `globals.css` disables non-essential animation.
 - Client UI never enforces security rules; authorization, pricing and ownership are validated by the API.
 

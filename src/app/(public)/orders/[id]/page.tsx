@@ -22,7 +22,7 @@ async function OrderPageContent({ params }: OrderPageProps) {
     <ProtectedRoute
       pathname={`/orders/${orderId}`}
       title="Order details"
-      allowedRoles={["buyer", "seller"]}
+      allowedRoles={["buyer"]}
     >
       <OrderDetail orderId={orderId} />
     </ProtectedRoute>

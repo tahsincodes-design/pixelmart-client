@@ -105,10 +105,10 @@ function SidebarLinks({
             title={collapsed ? label : undefined}
             onClick={onNavigate}
             className={cn(
-              "flex min-h-11 items-center gap-3 border-l-2 px-3 text-body-sm transition-colors duration-(--pm-motion-fast) hover:bg-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring",
+              "flex min-h-9 items-center gap-3 border-l-2 px-3 text-xs transition-colors duration-(--pm-motion-fast) focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring sm:text-[13px]",
               active
-                ? "border-action-primary bg-raised font-medium text-foreground"
-                : "border-transparent text-secondary",
+                ? "border-[#D4B67B] bg-[#5C1E22] font-medium text-[#E4CCA0] hover:bg-[#5C1E22]"
+                : "border-transparent text-[#D7A89C] hover:bg-[#5C1E22]/70 hover:text-[#E4CCA0]",
               collapsed && "justify-center px-2",
             )}
           >
@@ -133,6 +133,8 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
   const [signingOut, setSigningOut] = useState(false);
   const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
   const userName = user?.name.trim() || "Account";
+  const seller = role === "seller";
+  const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "S";
 
   useEffect(() => {
     const updateHash = () => setHash(window.location.hash);
@@ -170,7 +172,7 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-default bg-surface px-gutter py-3 lg:hidden">
+      <div className="flex items-center justify-between border-b border-[var(--border-gold)]/25 bg-[#3E1418]/95 px-gutter py-3 lg:hidden">
         <div className="min-w-0">
           <p className="truncate text-label font-medium text-foreground">{userName}</p>
           <p className="text-meta text-secondary">{roleLabel} account</p>
@@ -199,11 +201,14 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
           <aside
             id="dashboard-mobile-navigation"
             aria-label="Dashboard navigation"
-            className="pm-dashboard-drawer relative flex h-full w-[min(20rem,85vw)] flex-col border-r border-default bg-surface p-4 shadow-md"
+            className="pm-dashboard-drawer relative flex h-full w-[min(20rem,85vw)] flex-col border-r border-[var(--border-gold)]/25 bg-[#3E1418]/95 p-4 shadow-md"
           >
-            <div className="mb-5 border-b border-subtle pb-4 pr-12">
-              <p className="truncate font-heading text-h4 font-semibold">{userName}</p>
-              <p className="mt-1 text-body-sm text-secondary">{roleLabel} account</p>
+            <div className="mb-5 flex items-center gap-3 border-b border-[var(--border-gold)]/20 pb-4 pr-12">
+              <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#102235] bg-[#5C1E22] text-xs font-bold text-[#E4CCA0]">{seller ? initials : role === "admin" ? <ShieldCheck className="size-4" /> : <UserRound className="size-4" />}</span>
+              <div className="min-w-0">
+                <p className="truncate font-heading text-h4 font-semibold text-[var(--foreground)]">{userName}</p>
+                <p className="mt-1 text-body-sm text-secondary">{roleLabel} account</p>
+              </div>
             </div>
             <SidebarLinks
               role={role}
@@ -231,21 +236,21 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
       <aside
         aria-label="Dashboard navigation"
         className={cn(
-          "sticky top-[var(--pm-header-height)] hidden h-[calc(100svh-var(--pm-header-height))] shrink-0 flex-col border-r border-default bg-surface transition-[width] duration-(--pm-motion-base) ease-standard lg:flex",
-          collapsed ? "w-20" : "w-sidebar",
+          "sticky top-[var(--pm-header-height)] hidden h-[calc(100svh-var(--pm-header-height))] shrink-0 flex-col border-r transition-[width] duration-(--pm-motion-base) ease-standard lg:flex",
+          "border-[var(--border-gold)]/25 bg-[#3E1418]/95",
+          collapsed ? "w-20" : seller ? "w-[220px]" : "w-sidebar",
         )}
       >
         <div
           className={cn(
-            "flex min-h-20 items-center gap-3 border-b border-subtle px-4",
+            "flex min-h-[68px] items-center gap-3 border-b px-3",
+            "border-[var(--border-gold)]/20 bg-[linear-gradient(120deg,rgba(16,34,53,0.72),rgba(92,30,34,0.55))]",
             collapsed && "justify-center px-2",
           )}
         >
-          <span className="flex size-9 shrink-0 items-center justify-center bg-inset text-secondary">
-            {role === "admin" ? (
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#102235] bg-[#5C1E22] text-xs font-bold text-[#E4CCA0]">
+            {seller ? initials : role === "admin" ? (
               <ShieldCheck aria-hidden="true" className="size-4" />
-            ) : role === "seller" ? (
-              <Boxes aria-hidden="true" className="size-4" />
             ) : (
               <UserRound aria-hidden="true" className="size-4" />
             )}

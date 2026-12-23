@@ -29,7 +29,7 @@ export default function OrdersPage() {
       <ProtectedRoute
         pathname="/orders"
         title="Your orders"
-        allowedRoles={["buyer", "seller"]}
+        allowedRoles={["buyer"]}
       >
         <OrderHistory />
       </ProtectedRoute>

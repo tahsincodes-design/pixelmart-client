@@ -44,7 +44,7 @@ async function CartPageContent({ searchParams }: CartPageProps) {
       ? "/cart"
       : `/cart?buy=${encodeURIComponent(buyProductId)}`;
 
-  const access = await getProtectedRouteAccess(["buyer", "seller"]);
+  const access = await getProtectedRouteAccess(["buyer"]);
   if (access.status === "unauthenticated" || access.status === "expired") {
     const query = new URLSearchParams({ next: nextPath });
     if (access.status === "expired") query.set("expired", "1");
@@ -61,7 +61,7 @@ async function CartPageContent({ searchParams }: CartPageProps) {
             You don’t have access to this page.
           </h1>
           <p className="mt-4 text-body text-secondary">
-            Admin accounts don’t have shopping or checkout access.
+            Only buyer accounts can shop and check out.
           </p>
           <Link
             href="/dashboard/admin"

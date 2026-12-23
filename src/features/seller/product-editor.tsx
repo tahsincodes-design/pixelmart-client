@@ -650,7 +650,7 @@ export function ProductEditor({
               <label htmlFor="listing-ai-features" className={`${fieldClassName()} mt-3`}>Key features, one per line</label>
               <textarea id="listing-ai-features" className={`${textareaClassName} min-h-20`} value={aiFeatures} onChange={(event) => setAiFeatures(event.target.value)} />
               <Button type="button" variant="outline" className="mt-3" disabled={aiBusy} onClick={() => void generateDraft()}>
-                {aiBusy ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {aiBusy ? "Generating…" : aiDraft ? "Retry generation" : "Generate draft"}
+                {aiBusy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Sparkles />} {aiBusy ? "Generating…" : aiDraft ? "Retry generation" : "Generate draft"}
               </Button>
               {aiError && <p role="alert" className="mt-2 text-body-sm text-danger">{aiError}</p>}
               {aiDraft && <div className="mt-3 rounded-sm border border-subtle bg-surface p-3 text-body-sm">

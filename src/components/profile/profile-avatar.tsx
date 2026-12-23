@@ -24,7 +24,7 @@ export function ProfileAvatar({ image, name, className }: ProfileAvatarProps) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden border border-strong bg-raised font-heading font-semibold text-foreground",
+        "relative flex shrink-0 items-center justify-center overflow-hidden border-2 border-[#102235] bg-raised font-heading font-semibold text-foreground",
         className,
       )}
     >

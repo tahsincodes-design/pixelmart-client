@@ -32,7 +32,7 @@ export default function CheckoutPage() {
       <ProtectedRoute
         pathname="/checkout"
         title="Checkout"
-        allowedRoles={["buyer", "seller"]}
+        allowedRoles={["buyer"]}
       >
         <CheckoutView />
       </ProtectedRoute>

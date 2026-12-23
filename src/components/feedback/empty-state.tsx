@@ -23,7 +23,7 @@ export function EmptyState({
 
   return (
     <div
-      className={`rounded-sm border border-default bg-surface p-6 sm:p-8 ${className}`.trim()}
+      className={`rounded-xl border border-default bg-surface p-4 sm:p-5 ${className}`.trim()}
     >
       {Icon !== undefined && (
         <div className="mb-5 flex size-11 items-center justify-center rounded-sm bg-inset text-secondary">
