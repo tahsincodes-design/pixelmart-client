@@ -8,6 +8,7 @@ export interface AdminProduct {
   title: string;
   slug: string;
   description: string;
+  tags: string[];
   priceMinor: number;
   currency: string;
   previewMedia: PreviewMedia[];
@@ -44,6 +45,19 @@ export interface AdminProduct {
 }
 
 export type AdminProductModerationAction = "approve" | "reject" | "unpublish";
+
+export interface ModerationAssistResult {
+  riskLevel: "low" | "medium" | "high";
+  detectedIssues: Array<{
+    kind: "quality_concern" | "missing_information" | "inconsistency";
+    evidence: string;
+    explanation: string;
+  }>;
+  policyConcerns: string[];
+  missingOrInconsistentInformation: string[];
+  suggestedAction: "approve" | "request_changes" | "reject";
+  suggestionExplanation: string;
+}
 
 export interface AdminProductListParams {
   status?: SellerProductStatus;

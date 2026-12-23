@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { env } from "@/lib/env";
+import { analyzeAdminProduct } from "@/lib/api/admin";
 import { PreviewImage } from "@/components/catalog/preview-image";
 import { Button } from "@/components/ui/button";
 import {
@@ -580,7 +582,12 @@ export function AdminProductsWorkspace({
                 <p className="mt-2 text-body-sm">{detailError}</p>
               </div>
             ) : selectedProduct !== null ? (
-              <ProductReviewDetails product={selectedProduct} />
+              <>
+                <ProductReviewDetails product={selectedProduct} />
+                {env.aiModerationAssistEnabled && (
+                  <ModerationAssistant productId={selectedProduct.id} />
+                )}
+              </>
             ) : null}
           </div>
           {selectedProduct !== null && !detailLoading && (
@@ -770,6 +777,93 @@ export function AdminProductsWorkspace({
         </DialogContent>
       </Dialog>
     </main>
+  );
+}
+
+function ModerationAssistant({ productId }: { productId: string }) {
+  const [result, setResult] = useState<Awaited<ReturnType<typeof analyzeAdminProduct>> | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function analyze() {
+    setLoading(true);
+    setError(null);
+    try {
+      setResult(await analyzeAdminProduct(productId));
+    } catch (cause) {
+      setError(messageFor(cause));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="ai-review-heading" className="mt-7 border border-info-border bg-info-bg/40 p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-info" />
+          <div>
+            <h3 id="ai-review-heading" className="font-heading text-h4 font-semibold">AI review assistant</h3>
+            <p className="mt-1 max-w-measure text-body-sm text-secondary">Advisory listing checks. You make and record every moderation decision.</p>
+          </div>
+        </div>
+        <Button type="button" variant="outline" disabled={loading} onClick={() => void analyze()}>
+          {loading ? <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <ShieldCheck aria-hidden="true" />}
+          {loading ? "Analyzing…" : result !== null ? "Analyze again" : "Analyze with AI"}
+        </Button>
+      </div>
+      {loading && <p role="status" className="mt-4 text-body-sm text-secondary">Reviewing the listing details…</p>}
+      {error !== null && (
+        <div role="alert" className="mt-4 border border-danger-border bg-danger-bg p-3 text-body-sm text-danger">
+          <p>{error}</p>
+          <Button type="button" variant="outline" size="sm" className="mt-3" disabled={loading} onClick={() => void analyze()}>Retry analysis</Button>
+        </div>
+      )}
+      {result !== null && !loading && (
+        <div className="mt-5 space-y-5 border-t border-info-border pt-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-label font-medium">Risk level</span>
+            <span className={`inline-flex min-h-7 items-center border px-2.5 text-meta font-medium ${result.riskLevel === "high" ? "border-danger-border bg-danger-bg text-danger" : result.riskLevel === "medium" ? "border-warning-border bg-warning-bg text-warning" : "border-success-border bg-success-bg text-success"}`}>
+              {result.riskLevel[0]?.toUpperCase()}{result.riskLevel.slice(1)}
+            </span>
+            <span className="text-meta text-secondary">AI suggestion only</span>
+          </div>
+          <section>
+            <h4 className="font-medium">Detected issues</h4>
+            {result.detectedIssues.length === 0 ? (
+              <p className="mt-1 text-body-sm text-secondary">No specific listing issues were identified.</p>
+            ) : (
+              <ul className="mt-2 space-y-3">
+                {result.detectedIssues.map((issue, index) => (
+                  <li key={`${issue.kind}-${index}`} className="border-l-2 border-info-border pl-3 text-body-sm">
+                    <p className="font-medium">{issue.kind.replaceAll("_", " ")}</p>
+                    <p className="mt-1 text-secondary"><span className="font-medium text-foreground">Evidence:</span> {issue.evidence}</p>
+                    <p className="mt-1 text-secondary">{issue.explanation}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section>
+            <h4 className="font-medium">Policy concerns</h4>
+            {result.policyConcerns.length === 0 ? (
+              <p className="mt-1 text-body-sm text-secondary">No documented marketplace policy rules were supplied for this review. Quality observations are not policy violations.</p>
+            ) : <ul className="mt-1 list-disc space-y-1 pl-5 text-body-sm">{result.policyConcerns.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+          </section>
+          {result.missingOrInconsistentInformation.length > 0 && (
+            <section>
+              <h4 className="font-medium">Missing or inconsistent information</h4>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-body-sm text-secondary">{result.missingOrInconsistentInformation.map((item, index) => <li key={index}>{item}</li>)}</ul>
+            </section>
+          )}
+          <section className="border-t border-info-border pt-4">
+            <h4 className="font-medium">Suggested action: {result.suggestedAction.replaceAll("_", " ")}</h4>
+            <p className="mt-1 text-body-sm text-secondary">{result.suggestionExplanation}</p>
+            <p className="mt-3 text-meta font-medium text-info">This suggestion does not change the product or moderation record. Use the moderation controls to decide.</p>
+          </section>
+        </div>
+      )}
+    </section>
   );
 }
 

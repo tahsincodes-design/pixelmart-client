@@ -1,5 +1,6 @@
 const DEFAULT_API_URL = "/api/v1";
 const googleAuthSetting = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED;
+const moderationAssistSetting = process.env.NEXT_PUBLIC_FEATURE_AI_MODERATION_ASSIST;
 
 if (
   googleAuthSetting !== undefined &&
@@ -8,6 +9,16 @@ if (
 ) {
   throw new Error(
     "NEXT_PUBLIC_GOOGLE_AUTH_ENABLED must be either true or false.",
+  );
+}
+
+if (
+  moderationAssistSetting !== undefined &&
+  moderationAssistSetting !== "true" &&
+  moderationAssistSetting !== "false"
+) {
+  throw new Error(
+    "NEXT_PUBLIC_FEATURE_AI_MODERATION_ASSIST must be either true or false.",
   );
 }
 
@@ -52,4 +63,5 @@ function normalizeApiUrl(rawValue: string | undefined): string {
 export const env = Object.freeze({
   apiUrl: normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL),
   googleAuthEnabled: googleAuthSetting === "true",
+  aiModerationAssistEnabled: moderationAssistSetting === "true",
 });

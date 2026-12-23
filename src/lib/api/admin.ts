@@ -3,6 +3,7 @@ import type {
   AdminProduct,
   AdminProductListParams,
   AdminProductModerationAction,
+  ModerationAssistResult,
 } from "@/types/admin";
 
 type RequestOptions = {
@@ -62,5 +63,13 @@ export function moderateAdminProduct(
       },
       authenticated: true,
     },
+  );
+}
+
+/** Requests read-only AI review suggestions for one product. */
+export function analyzeAdminProduct(id: string): Promise<ModerationAssistResult> {
+  return api.post<ModerationAssistResult>(
+    `/admin/products/${encodeURIComponent(id)}/moderation-assist`,
+    { body: {}, authenticated: true },
   );
 }
