@@ -7,6 +7,8 @@ import { ArrowDown, ArrowUpRight, Check, Sparkles } from "lucide-react";
 import { HeroShowcase } from "@/components/home/hero-showcase";
 import { buildHeroCards } from "@/components/home/hero-data";
 import { Button } from "@/components/ui/button";
+import { useAuthSession } from "@/components/providers/auth-provider";
+import { getLoginHref } from "@/lib/auth/redirect";
 import type { CategoryPublic, PublicProductCard } from "@/types/catalog";
 
 type CatalogStatus = "loading" | "error" | "success";
@@ -35,8 +37,21 @@ export function HeroSection({
   productsStatus,
   categoriesStatus,
 }: HeroSectionProps) {
+  const { session } = useAuthSession();
   const reduceMotion = useReducedMotion() ?? false;
   const cards = useMemo(() => buildHeroCards(products), [products]);
+  const sellingHref = session?.user.role === "seller"
+    ? "/dashboard/seller#add-product"
+    : session?.user.role === "admin"
+      ? "/dashboard/admin"
+      : session === null
+        ? getLoginHref("/dashboard/buyer#seller-application")
+        : "/dashboard/buyer#seller-application";
+  const sellingLabel = session?.user.role === "seller"
+    ? "Add a product"
+    : session?.user.role === "admin"
+      ? "Admin console"
+      : "Start selling";
 
   function handleExplore(event: ReactMouseEvent<HTMLAnchorElement>) {
     const target = document.getElementById("catalog");
@@ -80,9 +95,9 @@ export function HeroSection({
               </a>
             </Button>
             <Button asChild variant="outline" className={secondaryActionClass}>
-              <Link href="/dashboard/seller#add-product">
+              <Link href={sellingHref}>
                 <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={2} />
-                Start selling
+                {sellingLabel}
               </Link>
             </Button>
             <Link

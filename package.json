@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": "22.x"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "next dev",
@@ -18,13 +18,14 @@
     "better-auth": "1.7.31",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "lucide-react": "^1.94.0",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "next": "16.5.3",
     "radix-ui": "^1.9.1",
-    "react-hook-form": "^7.62.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "^7.62.0",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8",
     "tw-animate-css": "^1.5.0",
@@ -40,8 +41,5 @@
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  },
-  "engines": {
-    "node": ">=22"
   }
 }

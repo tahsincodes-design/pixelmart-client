@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   FileCheck2,
   FileUp,
@@ -22,16 +22,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ApiError } from "@/lib/api";
 import {
   createSellerCategory,
+  searchSellerCategories,
   uploadSellerProductDeliverable,
   type SellerDeliverableUploadResult,
 } from "@/lib/api/seller";
@@ -206,10 +200,38 @@ export function ProductEditor({
   const [newCategoryDescription, setNewCategoryDescription] = useState("");
   const [categoryFormError, setCategoryFormError] = useState<string | null>(null);
   const [categorySaving, setCategorySaving] = useState(false);
+  const [categoryQuery, setCategoryQuery] = useState("");
+  const [categorySearchResults, setCategorySearchResults] = useState<CategoryPublic[]>([]);
+  const [categorySearching, setCategorySearching] = useState(false);
+  const [categorySearchError, setCategorySearchError] = useState<string | null>(null);
   const [aiFeatures, setAiFeatures] = useState("");
   const [aiDraft, setAiDraft] = useState<ListingAssistantDraft | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+
+  const normalizedCategoryQuery = categoryQuery.trim();
+  const categoryMatches = normalizedCategoryQuery ? categorySearchResults : categories;
+
+  useEffect(() => {
+    if (normalizedCategoryQuery === "") return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setCategorySearching(true);
+      setCategorySearchError(null);
+      void searchSellerCategories(normalizedCategoryQuery, { signal: controller.signal })
+        .then((results) => setCategorySearchResults(results))
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          setCategorySearchResults([]);
+          setCategorySearchError(apiErrorMessage(error));
+        })
+        .finally(() => { if (!controller.signal.aborted) setCategorySearching(false); });
+    }, 220);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [normalizedCategoryQuery]);
+
+  const selectedCategory = categories.find((category) => category.id === draft.categoryId)
+    ?? categoryMatches.find((category) => category.id === draft.categoryId);
 
   async function generateDraft() {
     if (aiBusy) return;
@@ -225,6 +247,14 @@ export function ProductEditor({
     } catch (error) { setAiError(apiErrorMessage(error)); }
     finally { setAiBusy(false); }
   }
+
+  const listingChecks = [
+    { label: "Product name", done: draft.title.trim().length >= 2 },
+    { label: "Description", done: draft.description.trim().length >= 10 },
+    { label: "Active category", done: Boolean(draft.categoryId) },
+    { label: "Preview image", done: draft.previewMedia.length > 0 },
+    { label: "Private download file", done: deliverable !== null },
+  ];
 
   function closeCategoryForm() {
     if (categorySaving) return;
@@ -608,6 +638,12 @@ export function ProductEditor({
               />
             </div>
 
+            <section className="sm:col-span-2 rounded-sm border border-default bg-surface p-4" aria-label="Listing completeness">
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-body-sm font-semibold">Listing completeness</h3><span className="text-meta text-secondary">{listingChecks.filter((item) => item.done).length} of {listingChecks.length} required items</span></div>
+              <ul className="mt-3 grid gap-2 text-body-sm sm:grid-cols-2">{listingChecks.map((item) => <li key={item.label} className={item.done ? "text-success" : "text-secondary"}><span aria-hidden="true" className="mr-2">{item.done ? "✓" : "○"}</span>{item.label}: {item.done ? "Ready" : "Needed"}</li>)}</ul>
+              <p className="mt-2 text-meta text-secondary">This checklist uses the details entered here and does not change product status.</p>
+            </section>
+
             <section className="sm:col-span-2 rounded-sm border border-subtle bg-inset p-4" aria-label="AI listing assistant">
               <div className="flex items-center gap-2 text-body-sm font-semibold"><Sparkles size={16} /> AI listing assistant</div>
               <p className="mt-1 text-meta text-secondary">Generate editable listing copy from the product details. Nothing is saved until you save the form.</p>
@@ -718,37 +754,32 @@ export function ProductEditor({
                   New category
                 </Button>
               </div>
-              <Select
-                value={draft.categoryId}
-                onValueChange={(value) => change("categoryId", value)}
-                disabled={
-                  categoryLoading ||
-                  categoryError !== null ||
-                  categories.length === 0
-                }
-              >
-                <SelectTrigger
-                  id="product-category"
-                  className={cn(
-                    "mt-2",
-                    fieldErrors.categoryId && "border-danger ring-2 ring-danger/20",
-                  )}
-                  aria-label="Product category"
-                  aria-invalid={fieldErrors.categoryId ? true : undefined}
-                  aria-describedby={
-                    fieldErrors.categoryId ? "product-category-error" : undefined
-                  }
-                >
-                  <SelectValue placeholder="Choose a category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Input
+                id="product-category-search"
+                className="mt-2"
+                type="search"
+                value={categoryQuery}
+                onChange={(event) => setCategoryQuery(event.target.value)}
+                placeholder="Search active categories"
+                disabled={categoryLoading || categoryError !== null}
+                aria-label="Search categories"
+                aria-controls="product-category-results"
+                aria-describedby={fieldErrors.categoryId ? "product-category-error" : undefined}
+              />
+              {selectedCategory && (
+                <p className="mt-2 flex items-center gap-2 text-body-sm text-secondary">
+                  <span className="size-2 rounded-full bg-action-primary" aria-hidden="true" />
+                  Selected: <strong className="font-medium text-foreground">{selectedCategory.name}</strong>
+                </p>
+              )}
+              <ul id="product-category-results" aria-label="Matching categories" className="mt-2 max-h-44 overflow-y-auto rounded-sm border border-default bg-surface">
+                {normalizedCategoryQuery !== "" && categorySearching ? <li role="status" className="px-3 py-2 text-body-sm text-secondary">Searching categories…</li>
+                  : normalizedCategoryQuery !== "" && categorySearchError ? <li role="alert" className="px-3 py-2 text-body-sm text-danger">{categorySearchError}</li>
+                    : categoryMatches.length === 0 ? <li role="status" className="px-3 py-2 text-body-sm text-secondary">No matching active categories. Try another search.</li>
+                      : categoryMatches.map((category) => <li key={category.id}><button type="button" aria-pressed={draft.categoryId === category.id} onClick={() => { change("categoryId", category.id); setCategoryQuery(""); }} className={cn("flex min-h-10 w-full items-center justify-between px-3 text-left text-body-sm hover:bg-raised focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-focus-ring", draft.categoryId === category.id && "bg-raised font-medium")}>
+                        <span>{category.name}</span><span className="text-meta text-secondary">{draft.categoryId === category.id ? "Selected" : "Select"}</span>
+                      </button></li>)}
+              </ul>
               <FieldError id="product-category-error" message={fieldErrors.categoryId} />
               {categoryLoading ? (
                 <p

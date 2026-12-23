@@ -39,6 +39,7 @@ export const ROLE_LINKS: Record<UserRole, DashboardLink[]> = {
     { href: "/cart", label: "Shopping Cart", icon: ShoppingCart },
     { href: "/orders", label: "My Orders", icon: Package },
     { href: "/orders#orders-results", label: "My Downloads", icon: Download },
+    { href: "/dashboard/buyer#seller-application", label: "Become a Seller", icon: Plus },
     { href: "/profile", label: "Profile", icon: UserRound },
   ],
   seller: [
@@ -58,6 +59,8 @@ export const ROLE_LINKS: Record<UserRole, DashboardLink[]> = {
       label: "Pending Reviews",
       icon: ClipboardCheck,
     },
+    { href: "/dashboard/admin#seller-applications", label: "Seller Applications", icon: UserRound },
+    { href: "/dashboard/admin/categories", label: "Categories", icon: Boxes },
     { href: "/profile", label: "Profile", icon: UserRound },
   ],
 };

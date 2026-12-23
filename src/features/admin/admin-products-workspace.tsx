@@ -862,6 +862,11 @@ function ModerationAssistant({ productId }: { productId: string }) {
               <ul className="mt-1 list-disc space-y-1 pl-5 text-body-sm text-secondary">{result.missingOrInconsistentInformation.map((item, index) => <li key={index}>{item}</li>)}</ul>
             </section>
           )}
+          {result.categorySuggestions.length > 0 && <section>
+            <h4 className="font-medium">Possible categories</h4>
+            <p className="mt-1 text-body-sm text-secondary">Suggestions use the active category list and listing text. They do not change the product.</p>
+            <ul className="mt-2 flex flex-wrap gap-2">{result.categorySuggestions.map((category) => <li key={category.slug} className="rounded-full border border-info-border bg-info-bg px-3 py-1 text-body-sm">{category.name}</li>)}</ul>
+          </section>}
           <section className="border-t border-info-border pt-4">
             <h4 className="font-medium">Suggested action: {result.suggestedAction.replaceAll("_", " ")}</h4>
             <p className="mt-1 text-body-sm text-secondary">{result.suggestionExplanation}</p>

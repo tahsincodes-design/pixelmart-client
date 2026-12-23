@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { AiExchangeResult } from "@/components/providers/shopping-assistant-provider";
+import { formatMoney } from "@/lib/format";
 import { ProductCard } from "@/components/catalog/product-card";
 import {
   buildAiRefineHref,
@@ -166,16 +167,22 @@ export function AssistantResult({
           </div>
         </div>
       ) : (
-        <ul
-          aria-label="Product results"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-        >
-          {result.products.map((product) => (
-            <li key={product.id} className="min-w-0">
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul
+            aria-label="Product results"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {result.products.map((product) => (
+              <li key={product.id} className="min-w-0">
+                <ProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+          {result.products.length > 1 && <section className="overflow-hidden rounded-sm border border-default bg-surface" aria-labelledby="ai-product-comparison">
+            <div className="border-b border-subtle px-3 py-2.5"><h3 id="ai-product-comparison" className="font-heading text-label font-semibold">Compare these results</h3><p className="mt-0.5 text-meta text-secondary">Details shown come from each product listing.</p></div>
+            <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-left text-meta"><thead><tr className="text-secondary"><th scope="col" className="px-3 py-2 font-medium">Product</th><th scope="col" className="px-3 py-2 font-medium">Category</th><th scope="col" className="px-3 py-2 font-medium">Creator</th><th scope="col" className="px-3 py-2 text-right font-medium">Price</th></tr></thead><tbody>{result.products.slice(0, 4).map((product) => <tr key={product.id} className="border-t border-subtle"><th scope="row" className="max-w-36 truncate px-3 py-2 font-medium text-foreground">{product.title}</th><td className="px-3 py-2 text-secondary">{product.category.name}</td><td className="px-3 py-2 text-secondary">{product.seller.storeName}</td><td className="px-3 py-2 text-right tabular-nums text-foreground">{formatMoney(product.priceMinor, product.currency)}</td></tr>)}</tbody></table></div>
+          </section>}
+        </>
       )}
     </div>
   );

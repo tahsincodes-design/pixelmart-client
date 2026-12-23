@@ -57,6 +57,7 @@ export interface ModerationAssistResult {
   missingOrInconsistentInformation: string[];
   suggestedAction: "approve" | "request_changes" | "reject";
   suggestionExplanation: string;
+  categorySuggestions: Array<{ slug: string; name: string }>;
 }
 
 export interface AdminProductListParams {
@@ -66,4 +67,18 @@ export interface AdminProductListParams {
   q?: string;
   page?: number;
   limit?: number;
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  active: boolean;
+  createdBy: string;
+  updatedBy: string;
+  lastChangeReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  productCount?: number;
 }

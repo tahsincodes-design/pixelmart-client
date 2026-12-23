@@ -227,6 +227,19 @@ export function createSellerCategory(
   });
 }
 
+/** `GET /api/v1/seller/categories?q=...` — seller-only partial category lookup. */
+export async function searchSellerCategories(
+  query: string,
+  options: RequestOptions = {},
+): Promise<CategoryPublic[]> {
+  const result = await api.getCollection<CategoryPublic[]>("/seller/categories", {
+    query: { q: query, page: 1, limit: 20 },
+    authenticated: true,
+    signal: options.signal,
+  });
+  return result.data;
+}
+
 /** `POST /api/v1/seller/products` — creates an unpublished draft. */
 export function createSellerProduct(input: SellerProductInput): Promise<SellerProduct> {
   return api.post<SellerProduct>("/seller/products", {

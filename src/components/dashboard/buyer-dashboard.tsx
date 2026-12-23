@@ -38,7 +38,9 @@ export function BuyerDashboard() {
       </header>
 
       <DashboardAnalytics role="buyer" />
-      <SellerApplicationPanel />
+      <div id="seller-application" className="scroll-mt-24">
+        <SellerApplicationPanel />
+      </div>
 
       <ul className="mt-9 grid gap-4 md:grid-cols-3">
         {sections.map(({ href, title, body, icon: Icon }) => (
