@@ -65,10 +65,25 @@ export function PublicHeader() {
   const homeLinkAnimation = useAnimationControls();
 
   useEffect(() => {
-    const updateScrollState = () => setScrolled(window.scrollY > 24);
+    let frame = 0;
+    let lastState = false;
+    const updateScrollState = () => {
+      if (frame !== 0) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const nextState = window.scrollY > 24;
+        if (nextState !== lastState) {
+          lastState = nextState;
+          setScrolled(nextState);
+        }
+      });
+    };
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
-    return () => window.removeEventListener("scroll", updateScrollState);
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -169,7 +184,7 @@ export function PublicHeader() {
 
   return (
     <div className="pointer-events-none sticky top-3 z-50 px-3 sm:px-4">
-    <header className="pointer-events-auto mx-auto max-w-6xl rounded-2xl border border-[#102235] bg-[var(--card-glass)] shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl transition-[height,border-radius] duration-200">
+    <header className="pointer-events-auto mx-auto max-w-6xl rounded-2xl border border-[#26344A] bg-[#0B1426] shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-[height,border-radius] duration-200">
       <div className={cn("flex items-center justify-between gap-3 px-4 transition-[height] duration-200", scrolled ? "h-12" : "h-14")}>
         <div className="flex min-w-0 items-center gap-6 xl:gap-8">
           <Link
@@ -374,7 +389,7 @@ export function PublicHeader() {
         <nav
           id="public-mobile-nav"
           aria-label="Mobile"
-          className="pm-mobile-navigation mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card-glass)] shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl lg:hidden"
+          className="pm-mobile-navigation mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-[#26344A] bg-[#0B1426] shadow-[0_8px_24px_rgba(0,0,0,0.28)] lg:hidden"
         >
           <div className="container-page flex flex-col py-3">
             {(user === null || user.role === "buyer") && (

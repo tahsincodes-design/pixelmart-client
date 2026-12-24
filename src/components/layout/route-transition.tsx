@@ -9,9 +9,9 @@ export function RouteTransition({ children }: { children: ReactNode }) {
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0.72 }}
+      initial={shouldReduceMotion ? false : { opacity: 0.82 }}
       animate={{ opacity: 1 }}
-      transition={motionTransitions.base}
+      transition={shouldReduceMotion ? { duration: 0 } : motionTransitions.slow}
     >
       {children}
     </motion.div>
