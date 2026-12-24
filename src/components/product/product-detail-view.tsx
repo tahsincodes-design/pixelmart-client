@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   CircleCheck,
@@ -16,6 +16,9 @@ import { ProductRecommendations } from "@/components/product/product-recommendat
 import { ProductNotFound } from "@/components/product/product-not-found";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Button } from "@/components/ui/button";
+import { createCheckoutSession } from "@/lib/api/checkout";
+import { redirectToStripeCheckout } from "@/lib/checkout/redirect";
+import { toast } from "sonner";
 import { ROLE_DASHBOARD } from "@/features/auth/role-links";
 import {
   describeApiError,
@@ -62,6 +65,8 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
 
   const slugIsValid = isProductSlug(slug);
   const [reloadToken, setReloadToken] = useState(0);
+  const [buyingNow, setBuyingNow] = useState(false);
+  const buyNowLock = useRef(false);
   const [result, setResult] = useState<DetailResult | null>(null);
   const requestKey = `${slug}:${reloadToken}:${role ?? "guest"}:${session?.user.id ?? "anonymous"}`;
 
@@ -340,9 +345,17 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
                       </span>
                     </Button>
                   ) : (
-                    <Button asChild className={primaryCtaClass}>
-                      <Link href={buyHref}>Buy now</Link>
-                    </Button>
+                    <Button type="button" disabled={buyingNow} aria-busy={buyingNow} className={primaryCtaClass} onClick={async () => {
+                      if (activeRole === null) { window.location.assign(buyHref); return; }
+                      if (buyNowLock.current) return;
+                      buyNowLock.current = true; setBuyingNow(true);
+                      try {
+                        const key = window.crypto.randomUUID();
+                        const checkout = await createCheckoutSession([{ productId: product.id, quantity: 1 }], key, "direct");
+                        redirectToStripeCheckout(checkout.checkoutUrl, (url) => window.location.assign(url));
+                      } catch (error) { toast.error(error instanceof Error ? error.message : "Could not start checkout."); }
+                      finally { buyNowLock.current = false; setBuyingNow(false); }
+                    }}>{buyingNow ? "Opening secure checkout…" : "Buy now"}</Button>
                   )}
 
                   <AddToCartButton

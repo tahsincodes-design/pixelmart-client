@@ -40,8 +40,25 @@ export function SellerSubscriptionPanel() {
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void refresh(); }, 0);
-    return () => window.clearTimeout(timer);
+    let active = true;
+    let timer: number | undefined;
+    const returnedFromCheckout = new URLSearchParams(window.location.search).get("checkout") === "returned";
+    let attempts = 0;
+    const load = async () => {
+      try {
+        const latest = await api.get<Overview>("/seller/subscription/me", { authenticated: true });
+        if (!active) return;
+        setData(latest);
+        attempts += 1;
+        if (returnedFromCheckout && latest.status !== "active" && attempts < 10) {
+          timer = window.setTimeout(() => { void load(); }, 1200);
+        }
+      } catch (error) {
+        if (active) toast.error(error instanceof Error ? error.message : "Could not load plan details.");
+      }
+    };
+    void load();
+    return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
   }, []);
 
   async function upgrade(plan: "pro" | "premium") {
@@ -113,7 +130,7 @@ export function SellerSubscriptionPanel() {
                   <li className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-[#D4B67B]" aria-hidden="true" /> {details.monthlyListingLimit} monthly listings</li>
                   {benefits.map((benefit) => <li key={benefit} className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-[#D4B67B]" aria-hidden="true" /> {benefit}</li>)}
                 </ul>
-                {plan !== "free" && <Button className="mt-4 h-9 min-h-9 rounded-lg border border-[var(--border-gold)] bg-[#5C1E22] text-xs font-semibold text-[#E4CCA0] hover:bg-[#73252B]" disabled={busy || current} onClick={() => void upgrade(plan)}>{busy && <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />} {current ? "Current plan" : `Upgrade to ${plan}`}</Button>}
+                {plan !== "free" && <Button className="mt-4 h-9 min-h-9 rounded-lg border border-[var(--border-gold)] bg-[#5C1E22] text-xs font-semibold text-[#E4CCA0] hover:bg-[#73252B]" disabled={busy || current} onClick={() => void upgrade(plan)}>{busy && <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />} {current ? "Purchased · Active" : `Upgrade to ${plan}`}</Button>}
               </article>;
             })}
           </div>
