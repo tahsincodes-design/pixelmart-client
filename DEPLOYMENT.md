@@ -30,6 +30,16 @@ The client has no Stripe publishable-key integration: checkout is created by the
 server and the browser redirects to the returned Stripe Checkout URL. Do not add
 server credentials to this project or prefix them with `NEXT_PUBLIC_`.
 
+## Canonical browser origin
+
+Use the canonical `NEXT_PUBLIC_SITE_URL` origin for every browser session. Vercel
+creates a new deployment hostname for each build, and Better Auth rejects those
+origins because they are not in `TRUSTED_ORIGINS` (which must contain exact
+origins only, never wildcards). `src/proxy.ts` redirects page requests from any
+other host to `NEXT_PUBLIC_SITE_URL` with a 308, preserving path and query. It
+does not modify `/api/*`, so the rewrite still forwards the browser `Origin`
+header unchanged to Better Auth.
+
 ## Required server settings
 
 Authentication cookies are set for the browser's origin, which is the client
