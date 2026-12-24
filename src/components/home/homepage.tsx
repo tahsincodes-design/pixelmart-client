@@ -254,7 +254,7 @@ export function Homepage() {
         )}
       </section>
 
-      <div className="format-marquee border-y border-[var(--border)] bg-[#0F2117]/60 py-2.5">
+      <div className="format-marquee pm-dark-chrome border-y border-[var(--border)] bg-[#0F2117]/60 py-2.5">
         <p className="sr-only">Formats: {FORMAT_LABELS.join(", ")}</p>
         <div aria-hidden="true" className="format-marquee-window">
           <div className="format-marquee-track">
@@ -340,7 +340,7 @@ export function Homepage() {
                         event.currentTarget.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
                         event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
                       }}
-                      className="category-bento-card group relative flex min-h-[104px] items-center gap-3.5 overflow-hidden rounded-xl border border-[rgba(215,168,156,0.16)] bg-[#102235]/90 p-3.5 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-gold)] hover:shadow-[0_12px_28px_rgba(4,13,9,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:p-4"
+                      className="category-bento-card pm-dark-chrome group relative flex min-h-[104px] items-center gap-3.5 overflow-hidden rounded-xl border border-[rgba(215,168,156,0.16)] bg-[#102235]/90 p-3.5 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-gold)] hover:shadow-[0_12px_28px_rgba(4,13,9,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:p-4"
                     >
                       <span aria-hidden="true" className="category-bento-spotlight" />
                       <span className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-blush)]/20 bg-[var(--primary)]/70 text-[var(--accent-blush)]">

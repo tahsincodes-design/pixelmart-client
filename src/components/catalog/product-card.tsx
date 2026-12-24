@@ -25,7 +25,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="pm-card-media h-full w-full overflow-hidden rounded-[0.55rem] transition-transform duration-(--pm-motion-base) ease-standard">
           <PreviewImage media={product.cover} alt={alt} fit="cover" className="rounded-[0.55rem]" />
         </div>
-        <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 max-w-[calc(100%-1rem)] truncate rounded-full border border-[var(--border)] bg-[#102235]/90 px-2 py-0.5 text-[10px] font-medium text-[var(--accent-blush)] backdrop-blur-md">{product.category.name}</span>
+        <span className="pm-dark-chrome pointer-events-none absolute left-2.5 top-2.5 z-20 max-w-[calc(100%-1rem)] truncate rounded-full border border-[var(--border)] bg-[#102235]/90 px-2 py-0.5 text-[10px] font-medium text-[var(--accent-blush)] backdrop-blur-md">{product.category.name}</span>
       </div>
 
       <div className="pointer-events-none relative z-0 flex flex-1 flex-col gap-1.5 p-3">

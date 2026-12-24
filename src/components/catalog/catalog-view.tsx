@@ -308,7 +308,7 @@ export function CatalogView() {
         <h1 className="font-heading text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
           Browse digital products
         </h1>
-        <p className="mt-2 max-w-measure-deck text-sm text-[#BA8F84]">
+        <p className="mt-2 max-w-measure-deck text-sm text-secondary">
           Approved digital products from independent creators.
         </p>
       </header>
@@ -323,7 +323,7 @@ export function CatalogView() {
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[235px_minmax(0,1fr)] lg:gap-6">
         <aside aria-label="Product filters" className="hidden w-full lg:block lg:w-[235px]">
-          <div className="sticky top-20 z-10 rounded-2xl border border-[var(--border)] bg-[#3E1418]/90 p-3.5 text-[var(--accent-blush)] shadow-[0_12px_32px_rgba(4,13,9,0.2)] backdrop-blur-xl">
+          <div className="pm-dark-chrome sticky top-20 z-10 rounded-2xl border border-[var(--border)] bg-[#3E1418]/90 p-3.5 text-[var(--accent-blush)] shadow-[0_12px_32px_rgba(4,13,9,0.2)] backdrop-blur-xl">
             <CatalogFiltersRail
               key={priceKey}
               categories={categories}
@@ -375,7 +375,7 @@ export function CatalogView() {
               <p
                 role="status"
                 aria-live="polite"
-                className="order-last w-full font-mono text-xs text-[#D7A89C] tabular-nums lg:order-2 lg:ml-auto lg:w-auto"
+                className="order-last w-full font-mono text-xs text-secondary tabular-nums lg:order-2 lg:ml-auto lg:w-auto"
               >
                 {statusText}
               </p>

@@ -21,7 +21,7 @@ export function PublicFooter() {
   const canBrowseCatalog = user === null || user.role === "buyer";
 
   return (
-    <footer className="relative mt-8 overflow-hidden border-t border-[var(--border)] bg-[#102235]">
+    <footer className="pm-dark-chrome relative mt-8 overflow-hidden border-t border-[var(--border)] bg-[#102235]">
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-5 right-[-3%] select-none overflow-hidden whitespace-nowrap font-heading text-[clamp(4rem,14vw,12rem)] font-extrabold leading-none tracking-[-0.07em] text-[var(--foreground)] opacity-[0.04]">PIXELMART</div>
       <div className="container-page relative z-10 py-10 lg:py-12">
         <div className="grid gap-7 sm:grid-cols-[1.5fr_1fr_1fr] lg:gap-12">

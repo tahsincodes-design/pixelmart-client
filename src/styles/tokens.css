@@ -3,6 +3,10 @@
  * Single source of truth for brand primitives and semantic roles.
  * Emerald dark mode is the first-visit default; Warm Ivory remains user selectable.
  * Components consume semantic tokens (--pm-bg-*, --pm-text-*, etc.) only.
+ *
+ * Keep each custom property declared exactly once per theme: values in a theme
+ * block may reference other literal tokens, but must never reference a token
+ * that points back at them (a cycle invalidates both at computed-value time).
  */
 
 :root {
@@ -124,7 +128,9 @@
   }
 }
 
-/* Emerald Luxury palette and matching shadcn semantic tokens. */
+/* Emerald Luxury: default dark theme. Raw shadcn variables (--background,
+   --foreground, --card, ...) carry literal palette values; semantic --pm-*
+   aliases and status tokens derive from them in the same block. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -165,14 +171,15 @@
   --accent-foreground: #e6d0a3;
   --destructive: #a53d3f;
   --destructive-foreground: #fff;
+
   --pm-bg-canvas: var(--background);
   --pm-bg-surface: var(--card);
   --pm-bg-subtle: #142a20;
-  --pm-bg-raised: #0d1c2e;
+  --pm-bg-raised: var(--card-elevated);
   --pm-bg-inset: var(--input);
   --pm-bg-lavender: var(--card-elevated);
   --pm-text-primary: var(--foreground);
-  --pm-text-secondary: #d7a89c;
+  --pm-text-secondary: var(--accent-blush);
   --pm-text-muted: var(--muted-foreground);
   --pm-text-disabled: #927d70;
   --pm-text-link: var(--foreground-bright);
@@ -187,10 +194,35 @@
   --pm-focus-ring: var(--ring);
   --pm-selection-bg: var(--accent-gold);
   --pm-selection-fg: #0f2117;
+
+  --pm-logo-neutral: var(--foreground);
+  --pm-overlay: rgb(8 18 13 / 0.84);
+  --pm-action-danger: #d75c58;
+  --pm-action-danger-hover: #bd4744;
+  --pm-success-fg: #8bd6a9;
+  --pm-success-bg: #102b1d;
+  --pm-success-border: #2b6a45;
+  --pm-warning-fg: #e4cca0;
+  --pm-warning-bg: #33260e;
+  --pm-warning-border: #7a5a17;
+  --pm-danger-fg: #ff9a91;
+  --pm-danger-bg: #3a1513;
+  --pm-danger-border: #7a2a24;
+  --pm-info-fg: #a9c9dc;
+  --pm-info-bg: #10243a;
+  --pm-info-border: #2a5480;
+  --pm-chart-1: #e4cca0;
+  --pm-chart-2: #d4b67b;
+  --pm-chart-3: #d7a89c;
+  --pm-chart-4: #8c2d34;
+  --pm-chart-5: #2a5c3f;
+  --pm-chart-6: #162e47;
+  --pm-chart-grid: rgb(215 168 156 / 0.12);
   --pm-shadow-sm: 0 8px 28px rgb(3 12 8 / 0.28);
   --pm-shadow-md: 0 20px 54px rgb(3 12 8 / 0.42);
 }
 
+/* Warm Ivory: opt-in light theme. Same roles, light palette. */
 [data-theme="light"] {
   color-scheme: light;
   --background: #f4f7f2;
@@ -230,64 +262,19 @@
   --accent-foreground: #193326;
   --destructive: #a53d3f;
   --destructive-foreground: #fff;
-  --pm-bg-canvas: var(--background);
-  --pm-bg-surface: var(--card);
-  --pm-bg-subtle: #f1f5f0;
-  --pm-bg-raised: #ffffff;
-  --pm-bg-inset: var(--input);
-  --pm-bg-lavender: #eee8df;
-  --pm-text-primary: var(--foreground);
-  --pm-text-secondary: #42574a;
-  --pm-text-muted: var(--muted-foreground);
-  --pm-text-disabled: #81756d;
-  --pm-text-link: #471619;
-  --pm-text-link-hover: #5c1e22;
-  --pm-border-subtle: rgb(22 48 33 / 0.08);
-  --pm-border-default: var(--border);
-  --pm-border-strong: rgb(25 51 38 / 0.25);
-  --pm-action-primary: var(--primary);
-  --pm-action-primary-hover: var(--primary-hover);
-  --pm-action-primary-active: #48171b;
-  --pm-action-foreground: var(--primary-foreground);
-  --pm-focus-ring: var(--ring);
-  --pm-selection-bg: #d4b67b;
-  --pm-selection-fg: #163021;
-  --pm-shadow-sm: 0 4px 16px rgb(22 48 33 / 0.08);
-  --pm-shadow-md: 0 18px 48px rgb(22 48 33 / 0.13);
-}
 
-/* Existing components consume pm aliases; keep them pointed at the Phase 1 palette. */
-:root,
-[data-theme="dark"] {
-  --pm-bg-canvas: var(--background);
-  --pm-bg-surface: var(--card);
-  --pm-bg-subtle: #142a20;
-  --pm-bg-raised: var(--card-elevated);
-  --pm-bg-inset: var(--input);
-  --pm-text-primary: var(--foreground);
-  --pm-text-secondary: var(--accent-blush);
-  --pm-text-muted: var(--muted-foreground);
-  --pm-border-subtle: rgb(215 168 156 / 0.1);
-  --pm-border-default: var(--border);
-  --pm-border-strong: var(--border-gold);
-  --pm-action-primary: var(--primary);
-  --pm-action-primary-hover: var(--primary-hover);
-  --pm-action-primary-active: #48171b;
-  --pm-action-foreground: var(--primary-foreground);
-  --pm-focus-ring: var(--ring);
-  --pm-selection-bg: var(--accent-gold);
-  --pm-selection-fg: #0f2117;
-}
-
-[data-theme="light"] {
   --pm-bg-canvas: var(--background);
   --pm-bg-surface: var(--card);
   --pm-bg-subtle: #f3efe9;
   --pm-bg-raised: #eee8df;
   --pm-bg-inset: var(--input);
+  --pm-bg-lavender: #eee8df;
   --pm-text-primary: var(--foreground);
   --pm-text-secondary: #3f4e43;
   --pm-text-muted: var(--muted-foreground);
+  --pm-text-disabled: #81756d;
+  --pm-text-link: #471619;
+  --pm-text-link-hover: #5c1e22;
   --pm-border-subtle: rgb(22 48 33 / 0.08);
   --pm-border-default: var(--border);
   --pm-border-strong: rgb(22 48 33 / 0.24);
@@ -298,39 +285,7 @@
   --pm-focus-ring: var(--ring);
   --pm-selection-bg: #d4b67b;
   --pm-selection-fg: #163021;
-}
 
-/* Shared semantic aliases retain status meaning while following the current theme. */
-:root,
-[data-theme="dark"] {
-  --pm-logo-neutral: var(--foreground);
-  --pm-overlay: rgb(8 18 13 / 0.84);
-  --pm-action-danger: #d75c58;
-  --pm-action-danger-hover: #bd4744;
-  --pm-success-fg: #8bd6a9;
-  --pm-success-bg: #102b1d;
-  --pm-success-border: #2b6a45;
-  --pm-warning-fg: #e4cca0;
-  --pm-warning-bg: #33260e;
-  --pm-warning-border: #7a5a17;
-  --pm-danger-fg: #ff9a91;
-  --pm-danger-bg: #3a1513;
-  --pm-danger-border: #7a2a24;
-  --pm-info-fg: #a9c9dc;
-  --pm-info-bg: #10243a;
-  --pm-info-border: #2a5480;
-  --pm-chart-1: #e4cca0;
-  --pm-chart-2: #d4b67b;
-  --pm-chart-3: #d7a89c;
-  --pm-chart-4: #8c2d34;
-  --pm-chart-5: #2a5c3f;
-  --pm-chart-6: #162e47;
-  --pm-chart-grid: rgb(215 168 156 / 0.12);
-  --pm-shadow-sm: 0 8px 28px rgb(3 12 8 / 0.28);
-  --pm-shadow-md: 0 20px 54px rgb(3 12 8 / 0.42);
-}
-
-[data-theme="light"] {
   --pm-logo-neutral: var(--foreground);
   --pm-overlay: rgb(22 48 33 / 0.56);
   --pm-action-danger: #a53d3f;

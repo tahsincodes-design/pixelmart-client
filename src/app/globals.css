@@ -213,41 +213,18 @@
   --ease-exit: var(--pm-ease-exit);
 }
 
+/* Chart aliases only. Every other shadcn variable (--background, --foreground,
+   --card, --primary, --border, ...) is declared with literal palette values in
+   tokens.css for each theme. Do NOT remap them to --pm-* aliases here: those
+   aliases derive from these same variables, which would create a CSS custom
+   property cycle and invalidate both sides (the bug that blanked the palette). */
 :root {
-  /* shadcn/ui variables mapped to PixelMart semantics */
-  --background: var(--pm-bg-canvas);
-  --foreground: var(--pm-text-primary);
-  --card: var(--pm-bg-surface);
-  --card-foreground: var(--pm-text-primary);
-  --popover: var(--pm-bg-raised);
-  --popover-foreground: var(--pm-text-primary);
-  --primary: var(--pm-action-primary);
-  --primary-foreground: var(--pm-action-foreground);
-  --secondary: var(--pm-bg-raised);
-  --secondary-foreground: var(--pm-text-primary);
-  --muted: var(--pm-bg-subtle);
-  --muted-foreground: var(--pm-text-muted);
-  --accent: var(--pm-bg-raised);
-  --accent-foreground: var(--pm-text-primary);
-  --destructive: var(--pm-action-danger);
-  --destructive-foreground: var(--pm-action-foreground);
-  --border: var(--pm-border-default);
-  --input: var(--pm-border-strong);
-  --ring: var(--pm-focus-ring);
   --chart-1: var(--pm-chart-1);
   --chart-2: var(--pm-chart-2);
   --chart-3: var(--pm-chart-3);
   --chart-4: var(--pm-chart-4);
   --chart-5: var(--pm-chart-5);
   --chart-6: var(--pm-chart-6);
-  --sidebar: var(--pm-bg-surface);
-  --sidebar-foreground: var(--pm-text-primary);
-  --sidebar-primary: var(--pm-action-primary);
-  --sidebar-primary-foreground: var(--pm-action-foreground);
-  --sidebar-accent: var(--pm-bg-raised);
-  --sidebar-accent-foreground: var(--pm-text-primary);
-  --sidebar-border: var(--pm-border-default);
-  --sidebar-ring: var(--pm-focus-ring);
 }
 
 /* PixelMart semantic utilities that cannot live in the --color-* namespace
@@ -703,6 +680,63 @@ html[data-theme-transition] * {
 @utility text-mono-nums {
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+/* Always-dark brand surfaces (floating header, footer, command/search bars,
+   AI drawer and the hardcoded sapphire cards). They keep literal dark palette
+   backgrounds in both themes, so re-pin the semantic tokens they consume to
+   the Emerald dark values. Without this, light theme flips --foreground,
+   --border and the --pm-* aliases to dark ink on a navy surface and controls
+   become illegible. Every value below mirrors the dark block in tokens.css. */
+.pm-dark-chrome {
+  --background: #163021;
+  --card: #102235;
+  --card-elevated: #162e47;
+  --card-glass: rgb(16 34 53 / 0.9);
+  --card-foreground: #f5e6c8;
+  --foreground: #f5e6c8;
+  --foreground-bright: #fff1d6;
+  --price-foreground: #f7e8cc;
+  --muted-foreground: #d4b4a7;
+  --accent-gold: #e4c78d;
+  --accent-blush: #e9d3ca;
+  --border: rgb(232 198 186 / 0.25);
+  --border-gold: rgb(245 230 200 / 0.35);
+  --ring: #f5e6c8;
+  --input: #0d1c2c;
+  --primary: #5c1e22;
+  --primary-hover: #73252b;
+  --primary-foreground: #f7e8cc;
+  --pm-bg-canvas: #163021;
+  --pm-bg-surface: #102235;
+  --pm-bg-subtle: #142a20;
+  --pm-bg-raised: #162e47;
+  --pm-bg-inset: #0d1c2c;
+  --pm-text-primary: #f5e6c8;
+  --pm-text-secondary: #e9d3ca;
+  --pm-text-muted: #d4b4a7;
+  --pm-text-disabled: #927d70;
+  --pm-text-link: #fff1d6;
+  --pm-text-link-hover: #fff0ca;
+  --pm-border-subtle: rgb(215 168 156 / 0.1);
+  --pm-border-default: rgb(232 198 186 / 0.25);
+  --pm-border-strong: rgb(245 230 200 / 0.35);
+  --pm-action-primary: #5c1e22;
+  --pm-action-primary-hover: #73252b;
+  --pm-action-primary-active: #48171b;
+  --pm-action-foreground: #f7e8cc;
+  --pm-focus-ring: #f5e6c8;
+  --pm-shadow-sm: 0 8px 28px rgb(3 12 8 / 0.28);
+  --pm-shadow-md: 0 20px 54px rgb(3 12 8 / 0.42);
+  /* Charts inside dark cards must keep the champagne/blush Emerald series. */
+  --pm-chart-1: #e4cca0;
+  --pm-chart-2: #d4b67b;
+  --pm-chart-3: #d7a89c;
+  --pm-chart-4: #8c2d34;
+  --pm-chart-5: #2a5c3f;
+  --pm-chart-6: #162e47;
+  --pm-chart-grid: rgb(215 168 156 / 0.12);
+  color: #f5e6c8;
 }
 
 .sapphire-card {

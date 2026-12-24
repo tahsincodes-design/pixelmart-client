@@ -49,9 +49,17 @@ Only `NEXT_PUBLIC_*` values reach the browser. Never put secrets, database URLs,
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public | Canonical public origin used for metadata and URLs |
 | `NEXT_PUBLIC_API_URL` | Public | Same-origin base path for browser requests to the Express `/api/v1` API; default is `/api/v1` |
-| `API_INTERNAL_URL` | Server-only | Express origin for the local `/api/*` rewrite and server-side requests; must not be prefixed `NEXT_PUBLIC_` |
+| `API_INTERNAL_URL` | Server-only | Express origin for the `/api/*` rewrite and server-side requests; must not be prefixed `NEXT_PUBLIC_` |
+| `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | Public | `true` to show Google sign-in when the server also has Google OAuth credentials; otherwise `false` |
 
-Local development sends `/api/auth/*` and `/api/v1/*` through the Next.js rewrite to Express at `http://localhost:4000`. Production should route those paths at the edge to Express and keep `NEXT_PUBLIC_API_URL=/api/v1`. This keeps Better Auth session cookies first-party and host-only.
+Every environment, including production and local development, sends
+`/api/auth/*` and `/api/v1/*` through the Next.js rewrite to `API_INTERNAL_URL`.
+The browser client always uses same-origin paths, even if `NEXT_PUBLIC_API_URL`
+contains an absolute URL (its origin is ignored and only its path is used). In
+production, set the server's `BETTER_AUTH_URL` to the client origin plus
+`/api/auth` and the Google OAuth redirect URI to the client origin plus
+`/api/auth/callback/google`. This keeps Better Auth session cookies first-party
+and host-only; see `DEPLOYMENT.md` for the full checklist.
 
 The Better Auth client persists sessions only through the HttpOnly cookie. For protected REST requests it obtains a short-lived JWT through `/api/auth/token`, keeps it in memory only, and refreshes it from the cookie session when needed. It never uses local or session storage for tokens.
 

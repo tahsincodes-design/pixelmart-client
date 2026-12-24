@@ -115,7 +115,7 @@ export function HeroSection({
             </Link>
           </div>
 
-          <ul className="pm-hero-proof pm-hero-reveal pm-hero-reveal-5 mt-5 flex-nowrap">
+          <ul className="pm-hero-proof pm-hero-reveal pm-hero-reveal-5 mt-5">
             {proofPoints.map((point) => (
               <li key={point} className="pm-hero-proof-item">
                 <Check

@@ -1,9 +1,9 @@
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { isRecord } from "@/lib/api/errors";
-import { env } from "@/lib/env";
+import { AUTH_BASE_PATH, env } from "@/lib/env";
 
-const ACCESS_TOKEN_PATH = `${env.authUrl ?? "/api/auth"}/token`;
+const ACCESS_TOKEN_PATH = `${AUTH_BASE_PATH}/token`;
 const ACCESS_TOKEN_TIMEOUT_MS = 15_000;
 const TOKEN_EXPIRY_BUFFER_MS = 30_000;
 
@@ -11,8 +11,14 @@ export const AUTH_SESSION_CHANGE_EVENT = "pixelmart:auth-session-change";
 
 export type UserRole = "buyer" | "seller" | "admin";
 
+/**
+ * `basePath` (rather than an absolute `baseURL`) keeps every request on the
+ * current origin. Passing a relative `baseURL` is rejected by Better Auth, and
+ * an absolute cross-origin URL would turn the session cookie into a
+ * third-party cookie that browsers and `SameSite=Lax` both drop.
+ */
 export const authClient = createAuthClient({
-  ...(env.authUrl !== undefined ? { baseURL: env.authUrl } : {}),
+  basePath: AUTH_BASE_PATH,
   plugins: [
     inferAdditionalFields({
       user: {
@@ -209,7 +215,7 @@ async function requestAccessToken(
   try {
     response = await fetch(ACCESS_TOKEN_PATH, {
       method: "GET",
-      credentials: env.authUrl === undefined ? "same-origin" : "include",
+      credentials: "same-origin",
       cache: "no-store",
       headers: { Accept: "application/json" },
       signal: controller.signal,

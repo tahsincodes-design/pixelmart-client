@@ -70,14 +70,14 @@ export function SellerSubscriptionPanel() {
 
   return (
     <main id="main-content" className="container-page py-8 sm:py-10">
-      <p className="text-xs text-[#BA8F84]">Seller account</p>
+      <p className="text-xs text-secondary">Seller account</p>
       <h1 className="mt-1.5 font-heading text-2xl font-bold text-[var(--foreground)] sm:text-3xl">Plan and listings</h1>
       {!data ? (
-        <div className="mt-5 flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[#102235]/90 p-4 text-[#D7A89C]" role="status">
+        <div className="mt-5 flex items-center gap-3 rounded-xl border border-[var(--border)] pm-dark-chrome bg-[#102235]/90 p-4 text-[#D7A89C]" role="status">
           <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Loading plan details…
         </div>
       ) : <>
-        <section className="mt-5 grid gap-4 rounded-xl border border-[var(--border)] bg-[#102235]/90 p-4 sm:p-5 lg:grid-cols-[1fr_1.1fr]" aria-labelledby="current-plan">
+        <section className="mt-5 grid gap-4 rounded-xl border border-[var(--border)] pm-dark-chrome bg-[#102235]/90 p-4 sm:p-5 lg:grid-cols-[1fr_1.1fr]" aria-labelledby="current-plan">
           <div>
             <div className="flex items-center gap-2 text-xs font-medium text-[#D7A89C]"><BadgeCheck className="size-4 text-[#D4B67B]" aria-hidden="true" /> Your subscription</div>
             <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
@@ -98,13 +98,13 @@ export function SellerSubscriptionPanel() {
         </section>
 
         <section className="mt-7" aria-labelledby="plans-heading">
-          <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] uppercase tracking-wider text-[#BA8F84]">Choose your capacity</p><h2 id="plans-heading" className="mt-1 font-heading text-xl font-semibold text-[var(--foreground)] sm:text-2xl">Plans for your shop</h2></div><p className="max-w-measure text-xs text-[#BA8F84]">Listing limits and benefits are provided by your account.</p></div>
+          <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] uppercase tracking-wider text-secondary">Choose your capacity</p><h2 id="plans-heading" className="mt-1 font-heading text-xl font-semibold text-[var(--foreground)] sm:text-2xl">Plans for your shop</h2></div><p className="max-w-measure text-xs text-secondary">Listing limits and benefits are provided by your account.</p></div>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {(["free", "pro", "premium"] as const).map((plan) => {
               const current = data.plan.toLowerCase() === plan;
               const details = data.plans[plan];
               const benefits = "benefits" in details ? details.benefits : [];
-              return <article key={plan} className={`subscription-plan-card relative flex flex-col rounded-xl border p-4 transition-[transform,box-shadow,border-color] duration-(--pm-motion-base) ease-standard sm:p-5 ${plan === "pro" ? "plan-pro-card border-[var(--border-gold)]/65 bg-[#102235]/95 md:scale-[1.02]" : "border-[var(--border)] bg-[#102235]/90"}`}>
+              return <article key={plan} className={`subscription-plan-card relative flex flex-col rounded-xl border p-4 transition-[transform,box-shadow,border-color] duration-(--pm-motion-base) ease-standard sm:p-5 ${plan === "pro" ? "plan-pro-card pm-dark-chrome border-[var(--border-gold)]/65 bg-[#102235]/95 md:scale-[1.02]" : "border-[var(--border)] pm-dark-chrome bg-[#102235]/90"}`}>
                 {plan === "pro" && <span className="absolute right-3 top-3 rounded-full border border-[var(--border-gold)]/70 bg-[#5C1E22] px-2 py-1 text-[9px] font-bold tracking-wider text-[#E4CCA0]">MOST POPULAR</span>}
                 <h3 className="flex flex-wrap items-center gap-2 font-heading text-lg font-semibold capitalize text-[var(--foreground)]">{plan}{current && <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-gold)]/65 bg-[#5C1E22]/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#E4CCA0]"><Check className="size-2.5" aria-hidden="true" /> Current</span>}</h3>
                 <p className="mt-1 font-heading text-xl font-semibold text-[var(--foreground)]">{"monthlyPriceMinor" in details ? <>{formatMoney(details.monthlyPriceMinor, details.currency)} <span className="text-xs font-normal text-[#BA8F84]">/ month</span></> : "Free"}</p>
@@ -119,7 +119,7 @@ export function SellerSubscriptionPanel() {
           </div>
         </section>
 
-        <section className="mt-7 rounded-xl border border-[var(--border)] bg-[#102235]/90 p-4 sm:p-5" aria-labelledby="billing-heading">
+        <section className="mt-7 rounded-xl border border-[var(--border)] pm-dark-chrome bg-[#102235]/90 p-4 sm:p-5" aria-labelledby="billing-heading">
           <div className="flex items-center justify-between gap-3"><h2 id="billing-heading" className="font-heading text-h3 font-semibold">Billing history</h2><span className="text-meta text-secondary">{data.billingHistory.length} {data.billingHistory.length === 1 ? "payment" : "payments"}</span></div>
           {data.billingHistory.length === 0 ? <p className="mt-4 border-t border-subtle pt-4 text-body-sm text-secondary">No subscription payments recorded yet.</p> : <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[480px] text-left text-body-sm"><thead><tr className="border-y border-subtle text-meta text-secondary"><th scope="col" className="py-3 pr-4 font-medium">Date</th><th scope="col" className="py-3 pr-4 font-medium">Status</th><th scope="col" className="py-3 text-right font-medium">Amount</th></tr></thead><tbody>{data.billingHistory.map((row) => <tr key={row.stripeInvoiceId} className="border-b border-subtle last:border-0"><td className="py-3 pr-4">{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "Payment"}</td><td className="py-3 pr-4 capitalize text-secondary">{row.status ?? "—"}</td><td className="py-3 text-right tabular-nums">{row.currency} {((row.amountPaid ?? 0) / 100).toFixed(2)}</td></tr>)}</tbody></table></div>}
         </section>

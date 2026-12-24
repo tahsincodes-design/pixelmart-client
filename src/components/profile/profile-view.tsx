@@ -199,7 +199,7 @@ function ProfileDetails({
         <h1 className="font-heading text-2xl font-bold tracking-[-0.025em] text-[var(--foreground)] sm:text-3xl">
           Your profile
         </h1>
-        <p className="mt-2 text-sm text-[#D7A89C]">
+        <p className="mt-2 text-sm text-secondary">
           Update the name and image shown on your PixelMart account.
         </p>
       </header>
@@ -208,7 +208,7 @@ function ProfileDetails({
       <div className="space-y-5">
       <section
         aria-labelledby="profile-editor-title"
-        className="rounded-xl border border-[var(--border)] bg-[#102235]/90 p-5"
+        className="rounded-xl border border-[var(--border)] pm-dark-chrome bg-[#102235]/90 p-5"
       >
         <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <ProfileAvatar
@@ -319,7 +319,7 @@ function ProfileDetails({
 
       <section
         aria-labelledby="account-details-title"
-        className="rounded-xl border border-[var(--border)] bg-[#102235]/90 p-5"
+        className="rounded-xl border border-[var(--border)] pm-dark-chrome bg-[#102235]/90 p-5"
       >
         <h2
           id="account-details-title"
@@ -351,7 +351,7 @@ function ProfileDetails({
           style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
           onPointerMove={handlePreviewPointer}
           onPointerLeave={resetPreviewTilt}
-          className="profile-preview-card overflow-hidden rounded-xl border border-[var(--border-gold)]/40 bg-[#102235]/90 p-4 shadow-[0_16px_36px_rgba(3,12,8,0.25)]"
+          className="profile-preview-card overflow-hidden rounded-xl border border-[var(--border-gold)]/40 pm-dark-chrome bg-[#102235]/90 p-4 shadow-[0_16px_36px_rgba(3,12,8,0.25)]"
         >
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D7A89C]">
             <Store aria-hidden="true" className="size-4 text-[#D4B67B]" />
@@ -383,7 +383,7 @@ function ProfileDetails({
             <Button
               asChild
               variant="outline"
-              className="h-9 rounded-lg border border-[var(--border)] bg-[#102235]/80 px-3 text-xs text-[var(--foreground)] hover:border-[var(--border-gold)] hover:bg-[#162E47]"
+              className="pm-dark-chrome h-9 rounded-lg border border-[var(--border)] bg-[#102235]/80 px-3 text-xs text-[var(--foreground)] hover:border-[var(--border-gold)] hover:bg-[#162E47]"
             >
               <Link href="/orders">
                 Your orders
@@ -393,7 +393,7 @@ function ProfileDetails({
             <Button
               asChild
               variant="outline"
-              className="h-9 rounded-lg border border-[var(--border)] bg-[#102235]/80 px-3 text-xs text-[var(--foreground)] hover:border-[var(--border-gold)] hover:bg-[#162E47]"
+              className="pm-dark-chrome h-9 rounded-lg border border-[var(--border)] bg-[#102235]/80 px-3 text-xs text-[var(--foreground)] hover:border-[var(--border-gold)] hover:bg-[#162E47]"
             >
               <Link href="/cart">
                 Shopping cart

@@ -192,7 +192,7 @@ export function ShoppingAssistantDrawer() {
       <SheetContent
         closeLabel="Close shopping assistant"
         overlayClassName="assistant-overlay"
-        className="assistant-panel max-w-[min(100vw,400px)] border-l border-[var(--border-gold)] bg-[#0E1E2F]/92 text-[var(--foreground)] shadow-2xl backdrop-blur-2xl sm:max-w-[400px]"
+        className="assistant-panel pm-dark-chrome max-w-[min(100vw,400px)] border-l border-[var(--border-gold)] bg-[#0E1E2F]/92 text-[var(--foreground)] shadow-2xl backdrop-blur-2xl sm:max-w-[400px]"
       >
         <AnimatePresence initial={false}>
           {open && (

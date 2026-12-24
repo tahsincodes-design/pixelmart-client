@@ -172,7 +172,7 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-[var(--border-gold)]/25 bg-[#3E1418]/95 px-gutter py-3 lg:hidden">
+      <div className="pm-dark-chrome flex items-center justify-between border-b border-[var(--border-gold)]/25 bg-[#3E1418]/95 px-gutter py-3 lg:hidden">
         <div className="min-w-0">
           <p className="truncate text-label font-medium text-foreground">{userName}</p>
           <p className="text-meta text-secondary">{roleLabel} account</p>
@@ -191,7 +191,7 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
       </div>
 
       {mobileOpen && (
-        <div className="pm-dashboard-overlay fixed inset-0 z-overlay bg-overlay lg:hidden">
+        <div className="pm-dark-chrome pm-dashboard-overlay fixed inset-0 z-overlay bg-overlay lg:hidden">
           <button
             type="button"
             className="absolute inset-0 size-full cursor-default"
@@ -236,7 +236,7 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
       <aside
         aria-label="Dashboard navigation"
         className={cn(
-          "sticky top-[var(--pm-header-height)] hidden h-[calc(100svh-var(--pm-header-height))] shrink-0 flex-col border-r transition-[width] duration-(--pm-motion-base) ease-standard lg:flex",
+          "pm-dark-chrome sticky top-[var(--pm-header-height)] hidden h-[calc(100svh-var(--pm-header-height))] shrink-0 flex-col border-r transition-[width] duration-(--pm-motion-base) ease-standard lg:flex",
           "border-[var(--border-gold)]/25 bg-[#3E1418]/95",
           collapsed ? "w-20" : seller ? "w-[220px]" : "w-sidebar",
         )}

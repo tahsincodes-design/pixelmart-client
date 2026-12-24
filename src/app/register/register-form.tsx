@@ -70,6 +70,12 @@ function registrationErrorMessage(error: unknown): string {
   if (error.status === 429) {
     return "Too many attempts. Wait a moment, then try again.";
   }
+  if (
+    (error.status === 422 || error.status === 409) &&
+    /already exists/i.test(error.message)
+  ) {
+    return "An account with this email already exists. Sign in instead.";
+  }
   if (error.code === "NETWORK_ERROR" || error.code === "SERVICE_UNAVAILABLE") {
     return error.message;
   }

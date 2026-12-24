@@ -62,6 +62,7 @@ export function PublicHeader() {
   const [signingOut, setSigningOut] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const accountMenuRef = useRef<HTMLDetailsElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const homeLinkAnimation = useAnimationControls();
 
   useEffect(() => {
@@ -113,6 +114,7 @@ export function PublicHeader() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileOpen(false);
+        mobileTriggerRef.current?.focus();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -183,7 +185,7 @@ export function PublicHeader() {
   const showCart = user?.role === "buyer";
 
   return (
-    <div className="pointer-events-none sticky top-3 z-50 px-3 sm:px-4">
+    <div className="pm-dark-chrome pointer-events-none sticky top-[max(0.75rem,env(safe-area-inset-top))] z-50 px-3 sm:px-4">
     <header className="pointer-events-auto mx-auto max-w-6xl rounded-2xl border border-[#26344A] bg-[#0B1426] shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-[height,border-radius] duration-200">
       <div className={cn("flex items-center justify-between gap-3 px-4 transition-[height] duration-200", scrolled ? "h-12" : "h-14")}>
         <div className="flex min-w-0 items-center gap-6 xl:gap-8">
@@ -301,6 +303,7 @@ export function PublicHeader() {
             ) : user !== null && dashboard !== null ? (
               <details ref={accountMenuRef} className="group relative">
                 <summary
+                  aria-label={`Account menu for ${accountName}`}
                   className={cn(
                     "flex h-9 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-label text-[var(--foreground)] transition-colors duration-(--pm-motion-fast) hover:bg-[var(--card-elevated)] [&::-webkit-details-marker]:hidden",
                     focusRing,
@@ -317,13 +320,13 @@ export function PublicHeader() {
                     className="size-4 text-secondary transition-transform group-open:rotate-180"
                   />
                 </summary>
-                <div className="pm-dropdown-panel absolute right-0 top-full z-[80] mt-2 w-64 rounded-xl border border-[#F5E6C8]/25 bg-[#0D1C2E] p-2 text-[#F5E6C8] shadow-2xl backdrop-blur-md [html[data-theme=light]_&]:border-[#163021]/[0.16] [html[data-theme=light]_&]:bg-white [html[data-theme=light]_&]:text-[#163021]">
+                <div className="pm-dropdown-panel absolute right-0 top-full z-[80] mt-2 w-64 rounded-xl border border-[#F5E6C8]/25 bg-[#0D1C2E] p-2 text-[#F5E6C8] shadow-2xl backdrop-blur-md">
                   <p className="mb-1 truncate border-b border-[#D7A89C]/15 px-3 py-2 text-xs text-[#D4B4A7]">
                     {user.email}
                   </p>
                   <Link
                     href="/profile"
-                    className="flex min-h-11 items-center rounded-lg px-3 py-2 text-body-sm text-[#F5E6C8] hover:bg-[#5C1E22] hover:text-[#FFF1D6] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring [html[data-theme=light]_&]:text-[#163021] [html[data-theme=light]_&]:hover:text-[#FFF1D6]"
+                    className="flex min-h-11 items-center rounded-lg px-3 py-2 text-body-sm text-[#F5E6C8] hover:bg-[#5C1E22] hover:text-[#FFF1D6] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
                   >
                     Your profile
                   </Link>
@@ -331,7 +334,7 @@ export function PublicHeader() {
                     type="button"
                     disabled={signingOut}
                     onClick={() => void handleSignOut()}
-                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-body-sm text-[#F5E6C8] hover:bg-[#5C1E22] hover:text-[#FFF1D6] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring disabled:opacity-60 [html[data-theme=light]_&]:text-[#163021] [html[data-theme=light]_&]:hover:text-[#FFF1D6]"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-body-sm text-[#F5E6C8] hover:bg-[#5C1E22] hover:text-[#FFF1D6] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring disabled:opacity-60"
                   >
                     {signingOut && (
                       <LoaderCircle
@@ -364,6 +367,7 @@ export function PublicHeader() {
           </div>
 
           <button
+            ref={mobileTriggerRef}
             type="button"
             aria-expanded={mobileOpen}
             aria-controls="public-mobile-nav"

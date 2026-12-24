@@ -148,15 +148,19 @@ export function Logo({
       role="img"
       aria-label={label ?? WORDMARK}
     >
+      {/* Static first frame of the brand animation, trimmed to 312×86 (~11 KB
+          vs ~633 KB for the 30-frame WebP). The header logo is on every page,
+          so an animated asset here costs far more than it adds. The original
+          animated artwork stays at /pixelmart-logo.webp. */}
       <Image
-        src="/pixelmart-logo.webp"
+        src="/pixelmart-logo-mark.webp"
         alt=""
-        width={640}
-        height={360}
+        width={312}
+        height={86}
         unoptimized
         draggable={false}
         className={cn(
-          "h-[88px] w-[156px] max-w-none shrink-0 translate-z-0 [backface-visibility:hidden]",
+          "h-auto w-[104px] max-w-none shrink-0 select-none",
           markClassName,
         )}
       />

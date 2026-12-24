@@ -5,13 +5,18 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   async rewrites() {
-    if (process.env.NODE_ENV !== "development") return [];
+    const configuredInternalUrl =
+      process.env.API_INTERNAL_URL ??
+      (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
+    if (configuredInternalUrl.trim() === "") {
+      throw new Error(
+        "API_INTERNAL_URL must be set to the absolute http(s) origin of the Express API.",
+      );
+    }
 
-    const apiInternalUrl =
-      process.env.API_INTERNAL_URL ?? "http://localhost:4000";
     let apiOrigin: URL;
     try {
-      apiOrigin = new URL(apiInternalUrl);
+      apiOrigin = new URL(configuredInternalUrl);
     } catch {
       throw new Error("API_INTERNAL_URL must be an absolute http(s) URL.");
     }
@@ -27,6 +32,8 @@ const nextConfig: NextConfig = {
       throw new Error("API_INTERNAL_URL must contain only an http(s) origin.");
     }
 
+    // Proxy both auth and REST traffic through the client origin in every
+    // environment so Better Auth's SameSite=Lax cookie stays first-party.
     return [
       {
         source: "/api/:path*",

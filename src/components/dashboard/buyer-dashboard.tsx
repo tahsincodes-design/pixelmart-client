@@ -47,7 +47,7 @@ export function BuyerDashboard() {
           <li key={href}>
             <Link
               href={href}
-              className="group flex h-full min-h-40 flex-col rounded-xl border border-[var(--border)] bg-[#102235]/90 p-3.5 transition-[border-color,background-color,transform] duration-(--pm-motion-fast) hover:-translate-y-0.5 hover:border-[var(--border-gold)] hover:bg-[#162E47] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:p-4"
+              className="group flex h-full min-h-40 flex-col rounded-xl border border-[var(--border)] pm-dark-chrome bg-[#102235]/90 p-3.5 transition-[border-color,background-color,transform] duration-(--pm-motion-fast) hover:-translate-y-0.5 hover:border-[var(--border-gold)] hover:bg-[#162E47] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:p-4"
             >
               <span className="flex size-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[#5C1E22] text-[#D7A89C]">
                 <Icon aria-hidden="true" className="size-4" />
