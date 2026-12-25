@@ -3,87 +3,152 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { BadgeCheck, Check, LoaderCircle } from "lucide-react";
-import { api } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/errors";
+import {
+  cancelSellerSubscription,
+  confirmSellerSubscription,
+  createSellerSubscriptionCheckout,
+  getSellerSubscription,
+  type PaidSubscriptionPlan,
+  type SellerSubscriptionOverview,
+} from "@/lib/api/subscriptions";
+import {
+  MAX_SUBSCRIPTION_RETURN_POLLS,
+  SUBSCRIPTION_RETURN_POLL_MS,
+  parseSellerSubscriptionReturn,
+  shouldPollSubscriptionReturn,
+} from "@/lib/checkout/seller-subscription-return";
 import { formatMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-
-type Overview = {
-  plan: string;
-  status: string;
-  currentPeriodEnd: string | null;
-  cancelAtPeriodEnd: boolean;
-  usage: { month: string; used: number; limit: number; remaining: number };
-  plans: {
-    free: { monthlyListingLimit: number };
-    pro: { monthlyListingLimit: number; monthlyPriceMinor: number; currency: string; benefits: readonly string[] };
-    premium: { monthlyListingLimit: number; monthlyPriceMinor: number; currency: string; benefits: readonly string[] };
-  };
-  billingHistory: Array<{
-    stripeInvoiceId?: string;
-    amountPaid?: number;
-    currency?: string;
-    status?: string;
-    createdAt?: string;
-  }>;
-};
+import {
+  getSubscriptionPlanCardState,
+  isCancelActionLoading,
+  isPurchasedActivePlan,
+  subscriptionStatusNotice,
+  type SubscriptionAction,
+} from "./subscription-state";
 
 export function SellerSubscriptionPanel() {
-  const [data, setData] = useState<Overview | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [data, setData] = useState<SellerSubscriptionOverview | null>(null);
+  const [action, setAction] = useState<SubscriptionAction>(null);
 
   async function refresh() {
     try {
-      setData(await api.get<Overview>("/seller/subscription/me", { authenticated: true }));
+      setData(await getSellerSubscription());
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not load plan details.");
     }
   }
 
   useEffect(() => {
-    let active = true;
+    let mounted = true;
     let timer: number | undefined;
-    const returnedFromCheckout = new URLSearchParams(window.location.search).get("checkout") === "returned";
+    let errorNotified = false;
+    let retryableError = true;
+    const returnState = parseSellerSubscriptionReturn(window.location.search);
+    if (returnState.cancelled) {
+      toast.info("Checkout cancelled. Your plan was not changed.");
+    }
     let attempts = 0;
+
     const load = async () => {
+      if (!mounted) return;
+      retryableError = true;
       try {
-        const latest = await api.get<Overview>("/seller/subscription/me", { authenticated: true });
-        if (!active) return;
+        let latest: SellerSubscriptionOverview;
+        if (returnState.returnedFromCheckout) {
+          try {
+            latest = await confirmSellerSubscription(returnState.sessionId);
+          } catch (error) {
+            if (
+              error instanceof ApiError &&
+              (error.status === 400 || error.status === 409)
+            ) {
+              retryableError = false;
+              throw error;
+            }
+            // Stripe verification can be temporarily unavailable. The webhook
+            // may still activate the plan, so fall back to the overview and
+            // keep polling until the backend confirms it.
+            latest = await getSellerSubscription();
+          }
+        } else {
+          latest = await getSellerSubscription();
+        }
+        if (!mounted) return;
         setData(latest);
         attempts += 1;
-        if (returnedFromCheckout && latest.status !== "active" && attempts < 10) {
-          timer = window.setTimeout(() => { void load(); }, 1200);
+        if (
+          returnState.returnedFromCheckout &&
+          shouldPollSubscriptionReturn(latest.status, attempts)
+        ) {
+          timer = window.setTimeout(() => {
+            void load();
+          }, SUBSCRIPTION_RETURN_POLL_MS);
         }
       } catch (error) {
-        if (active) toast.error(error instanceof Error ? error.message : "Could not load plan details.");
+        if (!mounted) return;
+        if (!errorNotified) {
+          errorNotified = true;
+          toast.error(
+            error instanceof Error ? error.message : "Could not load plan details.",
+          );
+        }
+        if (returnState.returnedFromCheckout && retryableError) {
+          attempts += 1;
+          if (
+            shouldPollSubscriptionReturn(
+              "pending",
+              attempts,
+              MAX_SUBSCRIPTION_RETURN_POLLS,
+            )
+          ) {
+            timer = window.setTimeout(() => {
+              void load();
+            }, SUBSCRIPTION_RETURN_POLL_MS);
+          }
+        }
       }
     };
+
     void load();
-    return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
+    return () => {
+      mounted = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
 
-  async function upgrade(plan: "pro" | "premium") {
-    setBusy(true);
+  async function upgrade(plan: PaidSubscriptionPlan) {
+    setAction({ type: "checkout", plan });
     try {
-      const result = await api.post<{ checkoutUrl: string | null }>("/seller/subscription/checkout", { body: { plan }, authenticated: true });
+      const result = await createSellerSubscriptionCheckout(plan);
       if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
       else toast.error("Stripe did not return a checkout link.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not start checkout.");
-    } finally { setBusy(false); }
+    } finally {
+      setAction(null);
+    }
   }
 
   async function cancel() {
-    setBusy(true);
+    setAction({ type: "cancel" });
     try {
-      await api.post("/seller/subscription/cancel", { body: {}, authenticated: true });
+      await cancelSellerSubscription();
       await refresh();
       toast.success("Cancellation is set for the end of this billing period.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update subscription.");
-    } finally { setBusy(false); }
+    } finally {
+      setAction(null);
+    }
   }
 
-  const usedPercent = data ? Math.min(100, data.usage.used / Math.max(1, data.usage.limit) * 100) : 0;
+  const usedPercent = data
+    ? Math.min(100, (data.usage.used / Math.max(1, data.usage.limit)) * 100)
+    : 0;
+  const cancelling = isCancelActionLoading(action);
+  const statusNotice = data ? subscriptionStatusNotice(data) : null;
 
   return (
     <main id="main-content" className="container-page py-8 sm:py-10">
@@ -100,9 +165,10 @@ export function SellerSubscriptionPanel() {
             <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
               <div><h2 id="current-plan" className="font-heading text-xl font-semibold capitalize text-[var(--foreground)] sm:text-2xl">{data.plan}</h2>
                 <p className="mt-1 text-xs capitalize text-[#BA8F84]">{data.status}{data.currentPeriodEnd ? ` · ${data.cancelAtPeriodEnd ? "Ends" : "Renews"} ${new Date(data.currentPeriodEnd).toLocaleDateString()}` : ""}</p>
+                {statusNotice && <p className="mt-2 text-body-sm text-[#D7A89C]" role="status">{statusNotice}</p>}
                 {data.cancelAtPeriodEnd && <p className="mt-2 text-body-sm text-warning">Renewal is cancelled for the next billing date.</p>}
               </div>
-              {data.plan !== "free" && data.status === "active" && !data.cancelAtPeriodEnd && <Button disabled={busy} variant="outline" onClick={() => void cancel()} className="h-8 rounded-lg border-[var(--border)] bg-[#162E47]/70 px-3 text-xs text-[#D7A89C] hover:border-[var(--border-gold)] hover:text-[#E4CCA0]">{busy && <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />} Cancel renewal</Button>}
+              {isPurchasedActivePlan(data, data.plan) && !data.cancelAtPeriodEnd && <Button disabled={cancelling} variant="outline" onClick={() => void cancel()} className="h-8 rounded-lg border-[var(--border)] bg-[#162E47]/70 px-3 text-xs text-[#D7A89C] hover:border-[var(--border-gold)] hover:text-[#E4CCA0]">{cancelling && <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />} Cancel renewal</Button>}
             </div>
           </div>
           <div className="rounded-xl border border-[var(--border)] bg-[#0F2117]/60 p-4">
@@ -118,19 +184,19 @@ export function SellerSubscriptionPanel() {
           <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] uppercase tracking-wider text-secondary">Choose your capacity</p><h2 id="plans-heading" className="mt-1 font-heading text-xl font-semibold text-[var(--foreground)] sm:text-2xl">Plans for your shop</h2></div><p className="max-w-measure text-xs text-secondary">Listing limits and benefits are provided by your account.</p></div>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {(["free", "pro", "premium"] as const).map((plan) => {
-              const current = data.plan.toLowerCase() === plan;
+              const card = getSubscriptionPlanCardState(data, plan, action);
               const details = data.plans[plan];
               const benefits = "benefits" in details ? details.benefits : [];
               return <article key={plan} className={`subscription-plan-card relative flex flex-col rounded-xl border p-4 transition-[transform,box-shadow,border-color] duration-(--pm-motion-base) ease-standard sm:p-5 ${plan === "pro" ? "plan-pro-card pm-dark-chrome border-[var(--border-gold)]/65 bg-[#102235]/95 md:scale-[1.02]" : "border-[var(--border)] pm-dark-chrome bg-[#102235]/90"}`}>
                 {plan === "pro" && <span className="absolute right-3 top-3 rounded-full border border-[var(--border-gold)]/70 bg-[#5C1E22] px-2 py-1 text-[9px] font-bold tracking-wider text-[#E4CCA0]">MOST POPULAR</span>}
-                <h3 className="flex flex-wrap items-center gap-2 font-heading text-lg font-semibold capitalize text-[var(--foreground)]">{plan}{current && <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-gold)]/65 bg-[#5C1E22]/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#E4CCA0]"><Check className="size-2.5" aria-hidden="true" /> Current</span>}</h3>
+                <h3 className="flex flex-wrap items-center gap-2 font-heading text-lg font-semibold capitalize text-[var(--foreground)]">{plan}{card.current && <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-gold)]/65 bg-[#5C1E22]/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#E4CCA0]"><Check className="size-2.5" aria-hidden="true" /> Current</span>}</h3>
                 <p className="mt-1 font-heading text-xl font-semibold text-[var(--foreground)]">{"monthlyPriceMinor" in details ? <>{formatMoney(details.monthlyPriceMinor, details.currency)} <span className="text-xs font-normal text-[#BA8F84]">/ month</span></> : "Free"}</p>
                 <p className="mt-1.5 text-xs text-[#BA8F84]">{details.monthlyListingLimit} new listings each month</p>
                 <ul className="mt-4 flex-1 space-y-1.5 border-t border-[var(--border)] pt-3 text-xs leading-relaxed text-[#D7A89C]">
                   <li className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-[#D4B67B]" aria-hidden="true" /> {details.monthlyListingLimit} monthly listings</li>
                   {benefits.map((benefit) => <li key={benefit} className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-[#D4B67B]" aria-hidden="true" /> {benefit}</li>)}
                 </ul>
-                {plan !== "free" && <Button className="mt-4 h-9 min-h-9 rounded-lg border border-[var(--border-gold)] bg-[#5C1E22] text-xs font-semibold text-[#E4CCA0] hover:bg-[#73252B]" disabled={busy || current} onClick={() => void upgrade(plan)}>{busy && <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />} {current ? "Purchased · Active" : `Upgrade to ${plan}`}</Button>}
+                {plan !== "free" && <Button className="mt-4 h-9 min-h-9 rounded-lg border border-[var(--border-gold)] bg-[#5C1E22] text-xs font-semibold text-[#E4CCA0] hover:bg-[#73252B]" disabled={card.disabled} onClick={() => void upgrade(plan)}>{card.loading && <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />} {card.label}</Button>}
               </article>;
             })}
           </div>
